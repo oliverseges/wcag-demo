@@ -61,6 +61,15 @@ Screenshots are `output/playwright/revision-*-desktop.png` and
 captures. The historical freeze is not represented as the current X image.
 Raw reports are not publicly deployed or committed.
 
+The immutable staged revision then passed all 360 HTTPS body/asset/routing
+checks, six normal-CSP/privacy groups and all 150 responsive boundary cases.
+After promotion, the normal canonical hostname passed all 360 exact-build
+page hashes, routing/private-path/asset checks, the normal synthetic process
+and the actual installed S adapter. See `deployment.md` for exact version,
+source commit, timestamps and recovery steps. Production screenshots are
+`production-X-desktop.png`, `production-AAA-desktop.png` and
+`production-ar-AA-mobile.png` under `output/playwright/`.
+
 ## Criterion applicability and remaining gates
 
 `write-assessment.mjs` generates 70 explicit ledgers: ten locales x five

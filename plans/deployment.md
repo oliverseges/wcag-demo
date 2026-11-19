@@ -80,4 +80,35 @@ After the 30-minute interval, normal `https://wcag.oeng.dev/intro` returned
 security-policy bypass or managed-record mutation was used.
 
 The subsequent user-directed pitfall revision has its exact staged/promoted
-version and final normal-hostname evidence recorded below after execution.
+version and final normal-hostname evidence:
+
+- Visitor-code commit: `8e610d96cfc2c665e938f22117e74381e945bf7e`
+- Passing code CI: https://github.com/oliverseges/wcag-demo/actions/runs/44537739690
+- Staged version/tag: `a895a70e-c679-4f4f-bdaf-52e30d1a76ca`, `teaching-v1`
+- Actual version preview:
+  https://a895a70e-common-ground-wcag.oliver-e05.workers.dev
+- Preview checks: all 360 exact HTML hashes, routing/private-path/asset checks,
+  six enforced-CSP/privacy groups and all 150 responsive teaching cases passed.
+- Promoted using
+  `npx wrangler versions deploy a895a70e-c679-4f4f-bdaf-52e30d1a76ca@100% --yes`.
+  The existing domain/DNS attachment was not changed.
+- Canonical production: https://wcag.oeng.dev
+- Final normal-hostname verification: 2026-11-19T13:56:21Z; all 360 exact-build
+  HTML hashes, assets, canonical redirects, real 404s/private paths and POST
+  rejection passed (`output/production-https-evidence.json`).
+- Six normal-browser CSP/privacy groups passed at 13:56:25Z
+  (`output/policy-production-evidence.json`).
+- Actual installed v0.1.1 S adapter passed with no automated errors or technical
+  faults at 13:56:37Z (`output/revision-production-s.json`).
+- Real production screenshots: `output/playwright/production-X-desktop.png`,
+  `production-AAA-desktop.png`, `production-ar-AA-mobile.png`.
+
+Immediately after promotion one HTML request still matched the old version;
+the full verification correctly failed. A fresh body inspection then matched,
+and the complete 360-page verification was rerun successfully after propagation,
+not waived. Exact response-body hashes remain in the private evidence file.
+
+Prior known functional version for rollback:
+`7aab0151-b8a8-446f-bf1d-c50708689b13` (before the teaching revision).
+Rollback restores the earlier comparison premise as well as assets; verify
+and disclose that product change. No repository visibility change is needed.
