@@ -102,7 +102,8 @@ These are disclosed review gates, not waived requirements or certification.
 The semantic reader is explicitly an approximation, not an embedded real
 screen reader. Voice doubles verify effective-language selection, not actual
 accents. The document/shell language remains correct; the deliberately wrong
-language in X is scoped to the venue and unmarked foreign passages. Caption
-names preserve language metadata. Real AT may announce placeholders,
+language in X is scoped to the venue and unmarked foreign passages. Lab
+captions independently retain the actual passage language, including when
+X requests the wrong speech voice. Real AT may announce placeholders,
 filenames and other details differently. Library-derived names do not prove
 every supported browser/AT's accessibility tree.

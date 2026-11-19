@@ -112,3 +112,87 @@ Prior known functional version for rollback:
 `7aab0151-b8a8-446f-bf1d-c50708689b13` (before the teaching revision).
 Rollback restores the earlier comparison premise as well as assets; verify
 and disclose that product change. No repository visibility change is needed.
+
+## Teaching v2: combined illustrations and semantic reader
+
+The user-directed revision was promoted on 2026-11-19. X now intentionally
+illustrates documented failures; the original pristine freeze remains history.
+The reader is an in-page approximation, not NVDA, JAWS or VoiceOver.
+Mode-only changes preserve logical reading position and synthetic booking
+values. Illustrations combine independently, including a visible coarse-grid
+mouse aim with real coordinate hit testing confined to venue content.
+
+- Visitor-code commit: `35233266ad4a29213bab9649e638fba8c5cb0cab`.
+- Passing code CI:
+  https://github.com/oliverseges/wcag-demo/actions/runs/44560361849
+- Initial accepted immutable preview: version
+  `2c9072ce-88bf-493c-8868-8d75eb67db27`,
+  https://2c9072ce-common-ground-wcag.oliver-e05.workers.dev .
+  The coordinator independently confirmed obvious X/AAA differences and
+  fresh X-to-AAA top retention at 1280x720, with focus retained on AAA.
+- Final preview added a lab-only safeguard: captions retain the actual
+  passage language even when X deliberately requests the wrong speech
+  language. Correct captions must not impair real AT in the lab.
+- Final staged/promoted version: `d83bed42-aa13-4c50-85c7-4e42ef04572a`,
+  tag `teaching-v2-final`.
+- Final immutable preview:
+  https://d83bed42-common-ground-wcag.oliver-e05.workers.dev
+- This exact final preview passed 360 HTML hashes/routing/assets, six
+  normal-CSP/privacy groups, 20 reader cases, 30 reader layouts, 24
+  below-fold mode switches plus initial/near-top regressions, ten localized
+  combinations, and actual small/large/compensated mouse aiming.
+- Promoted at `2026-11-19T15:58:29.478Z` using
+  `npx wrangler versions deploy d83bed42-aa13-4c50-85c7-4e42ef04572a@100% --yes`.
+  Wrangler confirmed this version receives 100% of production traffic.
+  Existing custom-domain, managed DNS and certificate settings were unchanged.
+
+Final canonical verification used normal `https://wcag.oeng.dev` resolution,
+without resolver/security bypass:
+
+| Evidence | Actual result |
+| --- | --- |
+| `production-https-evidence.json`, 15:59:57Z | 360 exact-build HTML bodies plus routing/assets/privacy; real 404s, redirects and POST rejection |
+| `policy-production-evidence.json`, 16:00:01Z | Six enforced-CSP/privacy groups; no scanner bypass |
+| `reader-evidence.json`, 15:59:58Z | 20 locale/mode semantics and 30 layouts; names/states, voice routing, correct lab caption language, Tab/pad/Escape |
+| `interactions-evidence.json`, 15:58:59Z | 24 below-fold switches, exact/near-top switches, ten combinations, image alternatives and real mouse/touch/keyboard/reset |
+| `pitfall-responsive-evidence.json`, 16:00:38Z | 150 locale/mode/viewport cases; ten resize examples and five real production screenshots |
+| `teaching-v2-production-s.json`, 15:59:22Z | Installed private v0.1.1 S adapter: no automated errors or technical faults; warnings and two axe incomplete groups retained |
+
+These are private files under `output\`; timestamps are UTC report-start
+times. Immediately after promotion the first hash/reader runs encountered
+the prior edge version and correctly failed. After ordinary propagation,
+the complete 360-page hash verification and reader/layout checks were
+rerun successfully, not waived. No DNS changes or cache/security bypass
+were used to force the result.
+
+Production computed AA supporting text is `rgb(98,103,93)` with
+5.175986502866313:1 contrast, and its actual reset height is 32px, not the
+previous 48px/stale supporting-colour observation. X/A reset heights are
+20/22px; AAA/S are 48px, with optional S >=56px targets. See the criterion
+matrix for boundaries, exceptions and intentionally lower-target gaps.
+
+Real canonical screenshots, visually inspected after capture:
+`output\playwright\teaching-v2-X-desktop.png`,
+`teaching-v2-A-desktop.png`, `teaching-v2-AA-desktop.png`,
+`teaching-v2-AAA-desktop.png`, `teaching-v2-S-desktop.png`.
+Arabic mobile: `output\playwright\revision-ar-AA-mobile.png`.
+Reader and actual-aim evidence: `reader-X-language.png`,
+`reader-AAA-language.png`, `aim-X.png`, `aim-AAA.png`, `aim-S.png`
+in the same screenshot directory.
+
+Full production-shaped local coverage also passed 50 complete synthetic
+journeys, 205 supplemental scan states (80 expected X finding groups,
+zero unexpected findings/faults), and 15 native test groups. The final
+caption-only safeguard has separate canonical reader coverage.
+These results do not establish conformance: real AT, installed-voice
+pronunciation, competent language/plain-language review, complete native
+zoom/device journeys and criterion-level manual conclusions remain
+unfulfilled as recorded in `assessment.md` and the private ledgers.
+
+Both repositories were rechecked private after promotion; no PR was opened.
+Known functional pre-v2 rollback version:
+`a895a70e-c679-4f4f-bdaf-52e30d1a76ca` (`teaching-v1`).
+Use the version-deployment procedure above to restore it at 100%, then
+rerun canonical hashes against that version's matching build plus policy
+and complete-process checks. Rollback also removes the new teaching
+features; disclose that change rather than claiming the revision remains live.
