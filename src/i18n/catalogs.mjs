@@ -1,6 +1,9 @@
-// Foundation vocabulary only. Interface catalogs grow together with the interface.
+import { visitorEn } from './en.mjs';
+
+// Draft translations require language-competent review before conformance claims.
 export const catalogs = {
   en: {
+    ...visitorEn,
     'language.label': 'Language',
     'review.pending': 'Language review pending.',
     'venue.fictional': 'Common Ground is a fictional arts venue in London.',

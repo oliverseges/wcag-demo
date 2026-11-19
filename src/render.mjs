@@ -1,0 +1,146 @@
+import { getLocale, locales, formatDate, formatPrice } from './i18n/locales.mjs';
+import { message } from './i18n/messages.mjs';
+import { modes, routePath } from './routes.mjs';
+import { events, findEvent } from './events.mjs';
+
+export const escapeHtml = value => String(value).replace(/[&<>"']/g, character => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+})[character]);
+const brand = '<span lang="en">Common Ground</span>';
+
+export function translator(locale) {
+  return (key, values) => escapeHtml(message(locale, key, values));
+}
+
+function link(href, content, className = '', attributes = '') {
+  return `<a data-route href="${escapeHtml(href)}" class="${className}" ${attributes}>${content}</a>`;
+}
+
+export function labHeader(route) {
+  const t = translator(route.locale);
+  return `<a class="skip" href="#main">${t('nav.skip')}</a>
+    <header class="lab-header">
+      <div class="lab-identity"><span class="lab-mark" aria-hidden="true">◈</span> ${t('lab.label')}</div>
+      <nav class="mode-switch" aria-label="${t('lab.mode')}">
+        ${modes.map(mode => link(routePath({ ...route, mode, page: route.page === 'intro' || route.page === 'notfound' ? 'listing' : route.page }),
+          mode, 'mode-link', route.mode === mode && !['intro', 'notfound'].includes(route.page) ? 'aria-current="page"' : '')).join('')}
+      </nav>
+      <label class="locale-label"><span class="sr-only">${t('lab.locale')}</span>
+        <select id="locale" name="locale" aria-label="${t('lab.locale')}">${locales.map(locale =>
+          `<option value="${locale.code}" lang="${locale.code}" ${locale.code === route.locale ? 'selected' : ''}>${escapeHtml(locale.name)}</option>`
+        ).join('')}</select>
+      </label>
+      <p class="target-note">${route.page === 'intro' || route.page === 'notfound' ? t('lab.intro') :
+        route.mode === 'X' ? t('lab.baseline') : t('lab.target', { mode: route.mode })}</p>
+    </header>`;
+}
+
+export function art(event, locale, className = '') {
+  return `<img class="art ${className}" src="/assets/${event.art}.svg" alt="${translator(locale)(`event.${event.key}.alt`)}" width="640" height="680">`;
+}
+
+function venueNav(route) {
+  const t = translator(route.locale);
+  const listing = routePath({ ...route, page: 'listing' });
+  return `<div class="venue-nav">
+    ${link(listing, `<span class="wordmark">${brand}<span class="wordmark-dot" aria-hidden="true">®</span></span>`, 'brand-link')}
+    <nav aria-label="${t('nav.home')}">${link(listing, t('nav.home'))}${link(routePath({ ...route, page: 'intro' }), t('nav.about'))}<a href="#visit">${t('nav.visit')}</a></nav>
+  </div>`;
+}
+
+function eventCard(route, event) {
+  const t = translator(route.locale);
+  return `<article class="event-card" data-category="${event.category}">
+    ${link(routePath({ ...route, page: 'events', id: event.id }), art(event, route.locale), 'art-link')}
+    <div class="card-meta"><span>${t(`filter.${event.category}`)}</span><span>${event.price ? escapeHtml(formatPrice(route.locale, event.price)) : t('event.free')}</span></div>
+    <h3>${link(routePath({ ...route, page: 'events', id: event.id }), t(`event.${event.key}.title`))}</h3>
+    <p class="date"><time datetime="${event.start}">${escapeHtml(formatDate(route.locale, event.start))}</time></p>
+    <p data-narrate>${t(`event.${event.key}.description`)}</p>
+    ${route.mode === 'S' ? `<p class="plain-summary"><strong>${t('event.summaryLabel')}</strong> ${t(`event.${event.key}.summary`)}</p>` : ''}
+    ${link(routePath({ ...route, page: 'events', id: event.id }), `${t('event.details', { event: message(route.locale, `event.${event.key}.title`) })}<span aria-hidden="true"> ↗</span>`, 'text-link')}
+  </article>`;
+}
+
+function listing(route) {
+  const t = translator(route.locale);
+  return `<section class="hero" aria-labelledby="main-title">
+    <div class="hero-copy"><p class="eyebrow">${t('hero.eyebrow')}</p>
+      <h1 id="main-title" tabindex="-1" data-narrate>${t('hero.title')}</h1>
+      <p class="hero-description" data-narrate>${t('hero.body')}</p>
+      <a class="button dark" href="#experiences">${t('hero.action')} <span aria-hidden="true">↘</span></a>
+      <p class="hero-note">${t('hero.note')}</p>
+    </div>
+    <div class="hero-art">${art(events[0], route.locale)}<span class="art-caption" aria-hidden="true">COMMON<br>GROUND<br>01 / 27</span><span class="art-sticker" aria-hidden="true">CG</span></div>
+  </section>
+  <section id="experiences" class="experiences" aria-labelledby="experiences-title">
+    <div class="section-heading"><div><p class="eyebrow">${t('nav.home')} / 2027</p><h2 id="experiences-title" data-narrate>${t('listing.title')}</h2></div><p data-narrate>${t('listing.body')}</p></div>
+    <form class="filters" id="filters"><label for="category">${t('filter.label')}</label>
+      <select id="category" name="category">${['all', 'exhibition', 'workshop', 'talk'].map(key =>
+        `<option value="${key}">${t(`filter.${key}`)}</option>`).join('')}</select>
+      <button type="reset" class="quiet">${t('filter.reset')}</button>
+    </form>
+    <p id="filter-status" class="small" role="status">${t('filter.count', { count: events.length })}</p>
+    <p id="empty" hidden>${t('filter.empty')}</p>
+    <div class="event-grid">${events.map(event => eventCard(route, event)).join('')}</div>
+  </section>`;
+}
+
+function details(route) {
+  const t = translator(route.locale);
+  const event = findEvent(route.id);
+  return `<section class="detail-grid"><div class="detail-art">${art(event, route.locale)}</div><div class="detail-copy">
+    <p class="eyebrow">${t(`filter.${event.category}`)} / 2027</p>
+    <h1 id="main-title" tabindex="-1" data-narrate>${t(`event.${event.key}.title`)}</h1>
+    <p class="lead" data-narrate>${t(`event.${event.key}.description`)}</p>
+    ${route.mode === 'S' ? `<aside class="plain-summary"><h2>${t('event.summaryLabel')}</h2><p data-narrate>${t(`event.${event.key}.summary`)}</p></aside>` : ''}
+    <dl class="facts"><dt>${t('nav.visit')}</dt><dd><time datetime="${event.start}">${escapeHtml(formatDate(route.locale, event.start))}</time></dd>
+    <dt>${t(`filter.${event.category}`)}</dt><dd>${event.price ? escapeHtml(formatPrice(route.locale, event.price)) : t('event.free')}</dd></dl>
+    <p>${t('event.duration', { minutes: event.minutes })}</p><p>${t('event.location')}</p>
+    ${event.id === 'paper-workshop' ? link(routePath({ ...route, page: 'book' }), t('event.book'), 'button dark') : ''}
+    ${link(routePath({ ...route, page: 'listing' }), t('nav.home'), 'text-link')}
+  </div></section>`;
+}
+
+function intro(route) {
+  const t = translator(route.locale);
+  return `<section class="intro-hero">
+    <p class="eyebrow">${t('intro.eyebrow')}</p><h1 id="main-title" tabindex="-1" data-narrate>${t('intro.title')}</h1>
+    <p class="lead" data-narrate>${t('intro.body')}</p>
+    ${link(routePath({ ...route, mode: 'X', page: 'listing' }), `${t('intro.start')} <span aria-hidden="true">↗</span>`, 'button dark')}
+    <div class="intro-art" aria-hidden="true"><span>X</span><span>A</span><span>AA</span><span>AAA</span><span>S</span></div>
+  </section><section class="intro-grid">
+    <article><h2 data-narrate>${t('intro.targets')}</h2><p data-narrate>${t('intro.targetBody')}</p><p data-narrate>${t('intro.baseline')}</p></article>
+    <article><h2 data-narrate>${t('lab.title')}</h2><p data-narrate>${t('intro.simulations')}</p><p data-narrate>${t('lab.narrationBody')}</p></article>
+    <article><h2 data-narrate>${t('s.title')}</h2><p data-narrate>${t('s.description')}</p><p data-narrate>${t('review.pending')}</p></article>
+    <article><h2 data-narrate>${t('help.title')}</h2><p data-narrate>${t('intro.at')}</p><p data-narrate>${t('intro.privacy')}</p></article>
+  </section>`;
+}
+
+export function renderMain(route) {
+  const t = translator(route.locale);
+  const content = route.page === 'intro' ? intro(route) :
+    route.page === 'listing' ? listing(route) :
+    route.page === 'events' ? details(route) :
+    `<section class="recovery"><h1 id="main-title" tabindex="-1">${t('notfound.title')}</h1><p>${t('notfound.body')}</p>${link(routePath({ ...route, page: 'intro' }), t('notfound.back'), 'button dark')}</section>`;
+  return `${venueNav(route)}<main id="main">${content}</main><footer id="visit" class="venue-footer">
+    <div><p class="eyebrow">${brand}</p><h2 data-narrate>${t('visit.title')}</h2><p data-narrate>${t('visit.body')}</p></div>
+    <div><p>${t('footer.note')}</p><p>${t('footer.synthetic')}</p><p>${t('review.pending')}</p></div>
+  </footer>`;
+}
+
+export function documentHtml(route) {
+  const locale = getLocale(route.locale);
+  const t = translator(route.locale);
+  return `<!doctype html><html lang="${locale.code}" dir="${locale.dir}"><head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light"><meta name="referrer" content="no-referrer">
+    <title>${t('site.title')}</title><link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/assets/site.css"><script type="module" src="/src/app.mjs"></script>
+    </head><body data-mode="${route.mode}">${labHeader(route)}
+    <div id="demo-surface">${renderMain(route)}</div>
+    <p class="sr-only" id="lab-status" role="status" aria-live="polite"></p>
+    <noscript><p class="noscript">${t('help.js')}</p></noscript>
+    <div class="source-links"><a href="https://github.com/oliverseges/wcag-demo" class="source-icon" aria-label="${t('lab.source')}"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.61-3.37-1.18-3.37-1.18-.46-1.16-1.12-1.47-1.12-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.99 1.03-2.69-.1-.26-.45-1.28.1-2.66 0 0 .84-.27 2.75 1.03a9.58 9.58 0 0 1 5 0c1.9-1.3 2.74-1.03 2.74-1.03.55 1.38.21 2.4.11 2.66.64.7 1.02 1.6 1.02 2.69 0 3.84-2.33 4.68-4.56 4.93.36.31.68.92.68 1.85v2.6c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg></a>
+    <div><a href="https://github.com/oliverseges/wcag-skill/releases/tag/v0.1.0">${t('lab.download')}</a><small>${t('lab.private')}</small></div></div>
+    </body></html>`;
+}

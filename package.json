@@ -7,6 +7,8 @@
     "node": ">=22"
   },
   "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/serve.mjs",
     "test": "node --test",
     "check:translations": "node scripts/check-translations.mjs",
     "check": "npm run check:translations && npm test"
