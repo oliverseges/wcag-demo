@@ -33,6 +33,9 @@ There is no website, assessment, preview, or deployment yet.
 
 Actual commands: `npm run check:translations`, `npm test`, `npm run check`.
 Node.js 22.23.5 and npm 11.4.2 are available. No package install is required.
+The same `npm run check` command runs on GitHub Actions for every push and manual
+dispatch. Official checkout/setup-node actions are pinned to resolved v4 commit
+IDs; the job has read-only repository permissions and no deployment authority.
 
 Foundation verification on 2026-11-19: `npm run check` passed catalog parity for
 all ten locales and all four test groups (missing/extra/malformed messages,
