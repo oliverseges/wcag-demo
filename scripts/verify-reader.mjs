@@ -147,6 +147,8 @@ try {
     await page.click('[data-reader-action="next"]');
   }
   await page.waitForFunction(() => window.__spoken.some(item => item.text.includes('Bienvenue') && item.lang === 'en-US'));
+  assert.equal(await page.$eval('#reader-caption', element =>
+    [...element.querySelectorAll('span')].find(span => span.textContent.includes('Bienvenue')).lang), 'fr');
   await page.evaluate(() => { window.__voices = []; });
   await page.click('[data-reader-action="next"]');
   assert.ok(await page.$eval('#reader-voice-status', element => element.textContent.length > 0));

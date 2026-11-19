@@ -114,16 +114,17 @@ export function createReader({ root, panel, translate, locale, beforeStart, onSt
       t(`reader.role.${item.role in roleKeys ? roleKeys[item.role] : 'text'}`);
     const name = [item.name || item.filename || '', item.value].filter(Boolean).join(', ');
     const states = item.states.map(state => t(`reader.state.${state}`)).join(', ');
+    const captionLanguage = item.element.closest('[data-reader-language]')?.dataset.readerLanguage || locale;
     const chunks = [
-      { value: heading, language: locale }, { value: name, language: item.language },
-      { value: states, language: locale }, { value: item.description, language: item.language }
+      { value: heading, language: locale }, { value: name, language: item.language, captionLanguage },
+      { value: states, language: locale }, { value: item.description, language: item.language, captionLanguage: locale }
     ].filter(chunk => chunk.value);
     function announcement(element) {
       element.replaceChildren();
       for (const [index, chunk] of chunks.entries()) {
         if (index) element.append('. ');
         const span = document.createElement('span');
-        span.lang = chunk.language || locale;
+        span.lang = chunk.captionLanguage || chunk.language || locale;
         span.textContent = chunk.value;
         element.append(span);
       }

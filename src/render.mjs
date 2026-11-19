@@ -99,8 +99,8 @@ function details(route) {
     <dl class="facts"><dt>${t('nav.visit')}</dt><dd><time datetime="${event.start}">${escapeHtml(formatDate(route.locale, event.start))}</time></dd>
     <dt>${t(`filter.${event.category}`)}</dt><dd>${event.price ? escapeHtml(formatPrice(route.locale, event.price)) : t('event.free')}</dd></dl>
     <p>${t('event.duration', { minutes: event.minutes })}</p><p>${t('event.location')}</p>
-    <p class="language-sample">${t('reader.foreignIntro')} <span ${route.mode === 'X' ? '' : 'lang="fr"'}>Bienvenue à notre atelier.</span>
-      <span ${route.mode === 'X' ? '' : 'lang="ja"'}>ようこそ、紙のアトリエへ。</span></p>
+    <p class="language-sample">${t('reader.foreignIntro')} <span data-reader-language="fr" ${route.mode === 'X' ? '' : 'lang="fr"'}>Bienvenue à notre atelier.</span>
+      <span data-reader-language="ja" ${route.mode === 'X' ? '' : 'lang="ja"'}>ようこそ、紙のアトリエへ。</span></p>
     ${event.id === 'paper-workshop' ? link(routePath({ ...route, page: 'book' }), t('event.book'), 'button dark') : ''}
     ${link(routePath({ ...route, page: 'listing' }), t('nav.home'), 'text-link')}
   </div></section>`;
