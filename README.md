@@ -14,8 +14,10 @@ credential proxy or public mirror of the private skill.
 
 ## Run and verify
 
-Requires Node.js 22.13+ and npm. No application framework or runtime package is
-required; Wrangler is a locked development dependency.
+Requires Node.js 22.13+ and npm. There is no application framework.
+The build self-hosts `dom-accessibility-api` 0.7.1 using esbuild 0.28.2;
+its MIT license ships with the visitor assets. No remote script is loaded.
+Wrangler is also a locked development dependency.
 
 ```powershell
 npm ci
@@ -37,6 +39,8 @@ node .agents\skills\wcag-pa11y-audit\scripts\audit.mjs --url http://127.0.0.1:41
 node scripts\verify-browser.mjs
 node scripts\verify-policy.mjs
 node scripts\verify-pitfalls.mjs
+node scripts\verify-reader.mjs
+node scripts\verify-interactions.mjs
 node scripts\write-assessment.mjs
 npm run deploy:dry
 ```
@@ -74,7 +78,23 @@ Checks distinguish those examples from unexpected errors; zero findings in
 every view is no longer the goal. The original pristine X freeze is historical.
 `verify-pitfalls.mjs` measures all ten locales and five views at desktop and two
 mobile widths without bypassing CSP. The main harness records expected X
-label failures separately and fails on unexpected target-level findings.
+missing-name/alternative failures separately and fails on unexpected target-level findings.
+
+The opt-in **screen-reader approximation is not real assistive technology**.
+It computes names/roles, follows DOM order and focused controls, highlights the
+current item, and captions local-voice language selection/fallbacks. Missing
+`aria-label` alone is not a defect if another valid naming source exists.
+Announcements/pronunciation vary across real AT and installed voices; real
+NVDA/VoiceOver assessment remains pending.
+
+Mode-only changes retain the current logical DOM item and viewport offset,
+not an unreliable raw scroll percentage; genuine page navigation is unchanged.
+Illustrations can combine, with one colour-vision alternative at a time.
+The lab/reader controls remain outside their boundary. Mouse precision practice
+uses visible 8px coarse aiming plus a nominal 18px-right/10px-down offset and
+actual hit testing, never OS-pointer movement or random click rejection.
+Keyboard, touch and scrolling remain native. Escape and one-click illustration
+reset are unaffected; see the safety record for tested combinations and limits.
 
 See the [execution record](plans/implementation.md),
 [assessment and limits](plans/assessment.md),

@@ -26,7 +26,10 @@ the actual installed SKILL/reference files and CLI were read/used directly.
 ## Implemented architecture
 
 - Framework-free semantic HTML, ECMAScript modules, original local SVG art and
-  system fonts. No runtime third-party JavaScript, tracking or remote assets.
+  system fonts. No remotely loaded third-party JavaScript, tracking or remote assets.
+  The semantic reader self-hosts MIT dom-accessibility-api 0.7.1, bundled with
+  esbuild 0.28.2; its license is shipped. Context7 lacked this library's exact
+  reference, so its primary upstream README/API source was inspected.
 - Fixed fictional London venue, Europe/London time zone, GBP and Gregorian
   dates across locale formats. No real venue/access service is represented.
 - Strict ten-locale catalogs with whole messages, named placeholders and
@@ -43,20 +46,29 @@ the actual installed SKILL/reference files and CLI were read/used directly.
 - Persistent lab header, right trigger/dialog and source/download links are
   outside the affected demo surface. Native dialog provides Escape/focus return.
   See the bounded architecture/motor decision in `simulation-safety.md`.
-- One optional illustration at a time: blur, contrast, documented Machado
-  color matrices, demo-only keyboard practice or bounded virtual pointer.
+- Composable optional blur, contrast, reduced illumination, restricted viewing
+  window, unavailable-image alternatives, one Machado colour variant,
+  demo-only keyboard practice and coordinate-based coarse mouse aiming.
   None claims disability fidelity or changes the real OS pointer.
 - Opt-in local-voice narration follows visible DOM blocks without focus theft.
   Start/pause/stop, unsupported/error messages, navigation/reset cancellation,
   and real screen-reader guidance are included.
+- Separate explicitly approximate semantic reader computes names/roles/states,
+  uses a focused-only navigation pad, follows Tab, preserves language metadata,
+  and captions local-voice matching/fallbacks. It is not a real accessibility tree.
+- Mode-only switches preserve a logical DOM item and viewport offset, with
+  parent/ratio fallback. Initial/near-top stays at zero. Mode focus is retained;
+  genuine page navigation still resets to the main heading. Booking values remain.
 - S offers 100-200% application text, spacing, quiet decoration, 56px targets,
   localized short summaries and reversible settings. No timeout or lost values.
 
 The editorial X design was frozen before target deltas in commit `f9851cd`.
 The original X/A/AA views shared that robust baseline. The user then explicitly
 requested realistic lower-level pitfalls because those views were too similar.
-Current X deliberately loses programmatic booking-label associations; A fixes
-those but retains selected sub-AA supporting-text contrast; AA raises contrast
+Current X deliberately uses faint 12-13px copy, cramped controls, missing names/
+alternatives, weak focus, colour-only error identification and wrongly scoped
+venue language. A fixes A-level failures but retains selected contrast/resize/
+target gaps above its floor; AA raises contrast
 above 4.5:1 but below AAA 7:1 and retains a 32px standalone reset action.
 AAA fixes those selected examples; S adds optional settings and summaries.
 See `pitfall-matrix.md` for exact requirements, exceptions and measured values.
@@ -67,7 +79,7 @@ No measured usability advantage or conformance follows from those small deltas.
 
 ## Actual commands and readiness evidence
 
-`npm run check` passes eleven focused native test groups, including catalog/plural
+`npm run check` passes fifteen focused native test groups, including catalog/plural
 contracts, 360-route round trips, validation preservation, Worker redirects,
 localized 404s and rejection of booking submissions. `npm run build` emits
 360 pages. `npm run deploy:dry` succeeds with Wrangler 4.165.0.
@@ -75,16 +87,22 @@ GitHub Actions uses pinned official actions, Node 22, read-only permissions and
 runs the contracts/tests/build; it has no deployment credential.
 
 The final Worker-shaped browser matrix passes 360 independent route loads,
-50 locale x mode complete synthetic journeys and 203 supplemental axe scans,
-with 20 expected X label/select-name finding groups and zero unexpected errors
+50 locale x mode complete synthetic journeys and 205 supplemental axe scans,
+with 80 expected X missing-name/alternative finding groups and zero unexpected errors
 or technical faults. Expected defects remain failures, not passes. HTMLCS
-listing/selected-shell scans have zero errors and 508
+listing/selected-shell/reader scans retain expected X errors and 711
 warnings; those and axe contrast incomplete results remain manual-review items,
 not inferred passes. The real installed adapter also detects the X label gaps,
 A's contrast gap when assessed at AA, and AA's contrast gap when assessed at
 AAA, while A/AA/AAA/S scans at their own targets have no automated errors.
 Fifty computed contrast/target cases and 150 non-bypassed
 locale/view/viewport boundary cases pass the documented expectations.
+The normal-CSP reader matrix covers20 semantic cases and30 responsive cases.
+Interaction checks cover24 below-fold mode switches plus top regressions,
+ten localized seven-effect combinations, independent reset and actual
+mouse/touch/keyboard behavior. Grid aiming is deterministic and motion-safe,
+not random failed activation; both misses and compensated successful X hits
+were also inspected in a separate headed exploratory browser.
 Fifteen responsive S combinations
 exercise en/ar/de/ja/zh-Hans at 1440/390/320 CSS pixels with 200% app scale,
 spacing, quiet mode and measured >=56px targets. Five 320px complete
@@ -122,7 +140,7 @@ Context7 supplied current Node documentation. Official Cloudflare references:
 ## Honest remaining gates
 
 No whole-page, shell, complete-process, intro or S conformance claim is made.
-X's known 1.3.1/4.1.2 failures are explicit in generated ledgers. Other normative
+X's known alternatives/relationships/names/colour-error failures are explicit in generated ledgers. Other normative
 criterion conclusions and S manual conclusions remain not-tested, with
 supplemental evidence and reasons; selected examples do not establish passes.
 Real NVDA/VoiceOver, fluent language/plain-language review, full native-zoom

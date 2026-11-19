@@ -36,8 +36,8 @@ export function labHeader(route) {
     </header>`;
 }
 
-export function art(event, locale, className = '') {
-  return `<img class="art ${className}" src="/assets/${event.art}.svg" alt="${translator(locale)(`event.${event.key}.alt`)}" width="640" height="680">`;
+export function art(event, locale, className = '', mode = 'AAA') {
+  return `<img class="art ${className}" src="/assets/${event.art}.svg" ${mode === 'X' ? '' : `alt="${translator(locale)(`event.${event.key}.alt`)}"`} width="640" height="680">`;
 }
 
 function venueNav(route) {
@@ -51,10 +51,10 @@ function venueNav(route) {
 
 function eventCard(route, event) {
   const t = translator(route.locale);
-  return `<article class="event-card" data-category="${event.category}">
-    ${link(routePath({ ...route, page: 'events', id: event.id }), art(event, route.locale), 'art-link')}
+  return `<article id="event-${event.id}" class="event-card" data-category="${event.category}">
+    ${link(routePath({ ...route, page: 'events', id: event.id }), art(event, route.locale, '', route.mode), 'art-link')}
     <div class="card-meta"><span>${t(`filter.${event.category}`)}</span><span>${event.price ? escapeHtml(formatPrice(route.locale, event.price)) : t('event.free')}</span></div>
-    <h3>${link(routePath({ ...route, page: 'events', id: event.id }), t(`event.${event.key}.title`))}</h3>
+    <h3 id="event-${event.id}-title">${link(routePath({ ...route, page: 'events', id: event.id }), t(`event.${event.key}.title`))}</h3>
     <p class="date"><time datetime="${event.start}">${escapeHtml(formatDate(route.locale, event.start))}</time></p>
     <p data-narrate>${t(`event.${event.key}.description`)}</p>
     ${route.mode === 'S' ? `<p class="plain-summary"><strong>${t('event.summaryLabel')}</strong> ${t(`event.${event.key}.summary`)}</p>` : ''}
@@ -71,7 +71,7 @@ function listing(route, state) {
       <a class="button dark" href="#experiences">${t('hero.action')} <span aria-hidden="true">↘</span></a>
       <p class="hero-note">${t('hero.note')}</p>
     </div>
-    <div class="hero-art">${art(events[0], route.locale)}<span class="art-caption" aria-hidden="true">COMMON<br>GROUND<br>01 / 27</span><span class="art-sticker" aria-hidden="true">CG</span></div>
+    <div class="hero-art">${art(events[0], route.locale, '', route.mode)}<span class="art-caption" aria-hidden="true">COMMON<br>GROUND<br>01 / 27</span><span class="art-sticker" aria-hidden="true">CG</span></div>
   </section>
   <section id="experiences" class="experiences" aria-labelledby="experiences-title">
     <div class="section-heading"><div><p class="eyebrow">${t('nav.home')} / 2027</p><h2 id="experiences-title" data-narrate>${t('listing.title')}</h2></div><p data-narrate>${t('listing.body')}</p></div>
@@ -80,7 +80,7 @@ function listing(route, state) {
         `<option value="${key}">${t(`filter.${key}`)}</option>`).join('')}</select>
       <label class="sr-only" for="search">${t('filter.search')}</label><input id="search" name="search" type="search" placeholder="${t('filter.search')}">
       <button type="submit">${t('filter.search')}</button>
-      <button type="reset" class="quiet">${t('filter.reset')}</button>
+      <button type="reset" class="quiet">${route.mode === 'X' ? '<span aria-hidden="true">×</span>' : t('filter.reset')}</button>
     </fieldset></form>
     <p id="filter-status" class="small" role="status">${t('filter.count', { count: events.length })}</p>
     <p id="empty" hidden>${t('filter.empty')}</p>
@@ -91,14 +91,16 @@ function listing(route, state) {
 function details(route) {
   const t = translator(route.locale);
   const event = findEvent(route.id);
-  return `<section class="detail-grid"><div class="detail-art">${art(event, route.locale)}</div><div class="detail-copy">
+  return `<section class="detail-grid"><div class="detail-art">${art(event, route.locale, '', route.mode)}</div><div class="detail-copy">
     <p class="eyebrow">${t(`filter.${event.category}`)} / 2027</p>
     <h1 id="main-title" tabindex="-1" data-narrate>${t(`event.${event.key}.title`)}</h1>
-    <p class="lead" data-narrate>${t(`event.${event.key}.description`)}</p>
+    <p id="event-description" class="lead" data-narrate>${t(`event.${event.key}.description`)}</p>
     ${route.mode === 'S' ? `<aside class="plain-summary"><h2>${t('event.summaryLabel')}</h2><p data-narrate>${t(`event.${event.key}.summary`)}</p></aside>` : ''}
     <dl class="facts"><dt>${t('nav.visit')}</dt><dd><time datetime="${event.start}">${escapeHtml(formatDate(route.locale, event.start))}</time></dd>
     <dt>${t(`filter.${event.category}`)}</dt><dd>${event.price ? escapeHtml(formatPrice(route.locale, event.price)) : t('event.free')}</dd></dl>
     <p>${t('event.duration', { minutes: event.minutes })}</p><p>${t('event.location')}</p>
+    <p class="language-sample">${t('reader.foreignIntro')} <span ${route.mode === 'X' ? '' : 'lang="fr"'}>Bienvenue à notre atelier.</span>
+      <span ${route.mode === 'X' ? '' : 'lang="ja"'}>ようこそ、紙のアトリエへ。</span></p>
     ${event.id === 'paper-workshop' ? link(routePath({ ...route, page: 'book' }), t('event.book'), 'button dark') : ''}
     ${link(routePath({ ...route, page: 'listing' }), t('nav.home'), 'text-link')}
   </div></section>`;
@@ -138,23 +140,24 @@ function bookingPage(route, state) {
     <dt>${t('booking.quantity')}</dt><dd>${escapeHtml(new Intl.NumberFormat(getLocale(route.locale).format).format(Number(booking.quantity)))}</dd>
     </dl><p class="total">${t('booking.total', { price: formatPrice(route.locale, event.price * Number(booking.quantity)) })}</p>`;
   const field = (name, labelKey, type, extra = '') => `<div class="field">
-    <label ${route.mode === 'X' ? '' : `for="${name}"`}>${t(labelKey)}</label>
+    ${route.mode === 'X' ? '' : `<label for="${name}">${t(labelKey)}</label>`}
     ${name === 'email' ? `<p id="email-hint" class="small">${t('booking.emailHint')}</p>` : ''}
     <input id="${name}" name="${name}" type="${type}" value="${escapeHtml(booking[name])}" required
-      autocomplete="off" ${extra} ${errors[name] ? 'aria-invalid="true"' : ''}
+      autocomplete="off" ${extra} ${route.mode === 'X' ? `placeholder="${t(labelKey)}"` : ''}
+      ${errors[name] ? `class="has-error" ${route.mode === 'X' ? '' : 'aria-invalid="true"'}` : ''}
       ${name === 'email' || errors[name] ? `aria-describedby="${[name === 'email' ? 'email-hint' : '', errors[name] ? `${name}-error` : ''].filter(Boolean).join(' ')}"` : ''}>
-    ${errors[name] ? `<p class="field-error" id="${name}-error">${t(errors[name])}</p>` : ''}
+    ${errors[name] ? `<p class="field-error" id="${name}-error" ${route.mode === 'X' ? 'hidden' : ''}>${t(errors[name])}</p>` : ''}
   </div>`;
   return `<section class="booking-layout"><div class="booking-intro">
     <p class="eyebrow">${t('event.paper.title')}</p><h1 id="main-title" tabindex="-1" data-narrate>${t(title)}</h1>
     <p data-narrate>${t(route.page === 'confirmation' ? 'booking.confirmBody' : 'booking.body')}</p>
     ${route.mode === 'S' ? summary : ''}<p><time datetime="${event.start}">${escapeHtml(formatDate(route.locale, event.start))}</time></p>
     <p>${t('event.location')}</p></div><div class="booking-form">
-    ${route.page === 'book' ? `${Object.keys(errors).length ? `<div class="error-summary" role="alert" id="errors" tabindex="-1"><h2>${t('booking.errors')}</h2><ul>${Object.entries(errors).map(([fieldName, key]) => `<li><a href="#${fieldName}">${t(key)}</a></li>`).join('')}</ul></div>` : ''}
+    ${route.page === 'book' ? `${Object.keys(errors).length ? `<div class="error-summary" role="alert" id="errors" tabindex="-1"><h2>${t('booking.errors')}</h2>${route.mode === 'X' ? '' : `<ul>${Object.entries(errors).map(([fieldName, key]) => `<li><a href="#${fieldName}">${t(key)}</a></li>`).join('')}</ul>`}</div>` : ''}
     <form id="booking" novalidate><fieldset ${state.interactive ? '' : 'disabled'}><legend class="sr-only">${t('booking.title')}</legend>
       ${field('name', 'booking.name', 'text', 'maxlength="100"')}
       ${field('email', 'booking.email', 'email', 'maxlength="254" inputmode="email"')}
-      <div class="field"><label ${route.mode === 'X' ? '' : 'for="quantity"'}>${t('booking.quantity')}</label><select id="quantity" name="quantity" required>
+      <div class="field">${route.mode === 'X' ? '' : `<label for="quantity">${t('booking.quantity')}</label>`}<select id="quantity" name="quantity" required>
       ${[1, 2, 3, 4].map(count => `<option value="${count}" ${String(count) === booking.quantity ? 'selected' : ''}>${new Intl.NumberFormat(getLocale(route.locale).format).format(count)}</option>`).join('')}</select>
       ${errors.quantity ? `<p id="quantity-error" class="field-error">${t(errors.quantity)}</p>` : ''}</div>
       <button class="button dark" type="submit">${t('booking.review')} <span aria-hidden="true">→</span></button>
@@ -173,7 +176,7 @@ export function renderMain(route, state = {}) {
     ['book', 'review', 'confirmation'].includes(route.page) ? bookingPage(route, state) :
     `<section class="recovery"><h1 id="main-title" tabindex="-1">${t('notfound.title')}</h1><p>${t('notfound.body')}</p>${link(routePath({ ...route, page: 'intro' }), t('notfound.back'), 'button dark')}</section>`;
   const explanation = ['intro', 'notfound'].includes(route.page) ? '' :
-    `<aside class="mode-explanation" aria-label="${t('compare.title')}"><p>${t(`compare.${route.mode}`)}</p></aside>`;
+    `<aside class="mode-explanation" lang="${route.locale}" aria-label="${t('compare.title')}"><p>${t(`compare.${route.mode}`)}</p></aside>`;
   return `${venueNav(route)}<main id="main">${explanation}${content}</main><footer id="visit" class="venue-footer">
     <div><p class="eyebrow">${brand}</p><h2 data-narrate>${t('visit.title')}</h2><p data-narrate>${t('visit.body')}</p></div>
     <div><p>${t('footer.note')}</p><p>${t('footer.synthetic')}</p><p>${t('review.pending')}</p></div>
@@ -197,7 +200,7 @@ export function documentHtml(route) {
     <title>${escapeHtml(pageTitle(route))}</title><link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/assets/site.css"><script type="module" src="/src/app.mjs"></script>
     </head><body data-mode="${route.mode}">${labHeader(route)}
-    <div id="demo-surface">${renderMain(route)}</div><div id="lab-controls"></div>
+    <div id="demo-surface" lang="${route.mode === 'X' && !['intro', 'notfound'].includes(route.page) ? 'en' : locale.code}">${renderMain(route)}</div><div id="lab-controls"></div>
     <p class="sr-only" id="lab-status" role="status" aria-live="polite"></p>
     <noscript><p class="noscript">${t('help.js')}</p></noscript>
     <div class="source-links"><a href="https://github.com/oliverseges/wcag-demo" class="source-icon" aria-label="${t('lab.source')}"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.61-3.37-1.18-3.37-1.18-.46-1.16-1.12-1.47-1.12-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.99 1.03-2.69-.1-.26-.45-1.28.1-2.66 0 0 .84-.27 2.75 1.03a9.58 9.58 0 0 1 5 0c1.9-1.3 2.74-1.03 2.74-1.03.55 1.38.21 2.4.11 2.66.64.7 1.02 1.6 1.02 2.69 0 3.84-2.33 4.68-4.56 4.93.36.31.68.92.68 1.85v2.6c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg></a>

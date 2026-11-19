@@ -30,9 +30,9 @@ for (const { code: locale } of locales) {
       criterion.rationale = 'Not assessed conclusively against the complete normative criterion. Browser/automation evidence is supplemental; qualified criterion-level manual review remains pending.';
       criterion.evidence = ['output/browser-evidence.json', 'output/policy-evidence.json', 'plans/simulation-safety.md'];
       criterion.tools = { ...skill.dependencies, browser: browser.browser };
-      if (mode === 'X' && ['1.3.1', '4.1.2'].includes(criterion.id)) {
+      if (mode === 'X' && ['1.1.1', '1.3.1', '1.4.1', '3.3.1', '4.1.2'].includes(criterion.id)) {
         criterion.status = 'fail';
-        criterion.rationale = 'Intentional user-authorized X example: three visible booking labels are not programmatically associated with their fields. DOM label counts and axe label/select-name findings demonstrate the gap. X has no conformance target.';
+        criterion.rationale = 'Intentional teaching-v2 X failures: missing image alternatives and reset-button name, placeholder-only fields/unnamed quantity selector, and field errors identified only by colour rather than field-specific text. See the pitfall matrix and DOM/scan evidence. X has no conformance target.';
       }
     }
     const sChecks = mode === 'S' ? Array.from({ length: 7 }, (_, index) => ({
@@ -50,7 +50,7 @@ for (const { code: locale } of locales) {
     })) : [];
     const teachingEvidence = browser.pitfalls.find(item => item.locale === locale && item.mode === mode);
     scopes.push({ scope, level, conformance: mode === 'X' ? 'not-conformant' : 'not-determined',
-      teachingEvidence, criteria, sChecks });
+      teachingEvidence, readerEvidence: 'output/reader-evidence.json', criteria, sChecks });
   }
 }
 const result = {

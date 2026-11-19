@@ -109,9 +109,10 @@ try {
       if (['X', 'A'].includes(mode)) assert.ok(ratio < 4.5);
       else if (mode === 'AA') assert.ok(ratio >= 4.5 && ratio < 7);
       else assert.ok(ratio >= 7);
-      assert.ok(observedPitfalls.target.width >= 24 && observedPitfalls.target.height >= 24);
-      if (['X', 'A', 'AA'].includes(mode)) assert.ok(observedPitfalls.target.height < 44);
-      else assert.ok(observedPitfalls.target.width >= 44 && observedPitfalls.target.height >= 44);
+      if (['X', 'A'].includes(mode)) assert.ok(observedPitfalls.target.height < 24 && observedPitfalls.target.width >= 18);
+      else assert.ok(observedPitfalls.target.width >= 24 && observedPitfalls.target.height >= 24);
+      if (mode === 'AA') assert.ok(observedPitfalls.target.height < 44);
+      else if (['AAA', 'S'].includes(mode)) assert.ok(observedPitfalls.target.width >= 44 && observedPitfalls.target.height >= 44);
       assert.equal(observedPitfalls.shellColor, 'rgb(37, 41, 31)');
       assert.equal(observedPitfalls.shellFilter, 'none');
       report.pitfalls.push({ locale: locale.code, mode, ratio, ...observedPitfalls });
@@ -173,17 +174,18 @@ try {
   assert.equal(await page.$eval('#name', element => element.value), 'Example Guest');
 
   // All individual illustrations, shell isolation, native dialog return and Escape.
-  for (const effect of ['blur', 'contrast', 'protan', 'deutan', 'tritan', 'keyboard', 'motor']) {
+  for (const effect of ['blur', 'contrast', 'dim', 'field', 'images', 'protan', 'deutan', 'tritan', 'keyboard', 'motor']) {
     await click('#open-effects');
-    await page.select('#effect', effect);
+    if (['protan', 'deutan', 'tritan'].includes(effect)) await page.select('#effect', effect);
+    else await click(`#effect-${effect}`);
     await click('#close-effects');
     assert.equal(await page.$eval('#open-effects', element => element === document.activeElement), true);
     assert.equal(await page.$eval('.lab-header', element => getComputedStyle(element).filter), 'none');
     await page.keyboard.press('Escape');
-    assert.equal(await page.$eval('#demo-surface', element => element.dataset.effect), 'none');
+    assert.equal(await page.$eval('#demo-surface', element => element.dataset.effects), '');
   }
   await click('#open-effects');
-  await page.select('#effect', 'keyboard');
+  await click('#effect-keyboard');
   await click('#close-effects');
   const before = page.url();
   await click('.brand-link');
@@ -191,14 +193,6 @@ try {
   await page.focus('.brand-link');
   await page.keyboard.press('Enter');
   assert.ok(page.url().endsWith('/ar/S'), 'Keyboard links must remain usable');
-  await click('#open-effects');
-  await page.select('#effect', 'motor');
-  await click('#close-effects');
-  await page.focus('#motor-area');
-  for (let index = 0; index < 10; index++) await page.keyboard.press('ArrowRight');
-  await page.keyboard.press('Space');
-  assert.equal(await page.$eval('#motor-status', element => element.textContent), message('ar', 'motor.success'));
-  await click('#motor-activate');
   await page.keyboard.press('Escape');
 
   // Explicit speech-unavailable path, without pretending to test a real screen reader.
@@ -266,6 +260,16 @@ try {
   await click('#open-effects');
   await scan('en:S-dialog', 'S', true);
   await page.screenshot({ path: 'output/playwright/effects-dialog.png', fullPage: true });
+  await click('#s-targets');
+  await click('#reader-start');
+  await click('#reader-panel summary');
+  await scan('en:S-reader', 'S', true);
+  await page.keyboard.press('Escape');
+  await open('/ar/AAA/book/paper-workshop');
+  await click('#open-effects');
+  await click('#reader-start');
+  await page.focus('#name');
+  await scan('ar:AAA-reader', 'AAA', true);
   await open('/ar/not-a-page', 404);
   await scan('ar:notfound', 'AAA', true);
   assert.deepEqual(consoleErrors, []);
@@ -279,10 +283,16 @@ try {
   report.automatedFindings = report.scans.flatMap(scan => [
     ...scan.axe.violations.map(violation => ({
       scope: scan.scope, engine: 'axe', id: violation.id, nodes: violation.nodes.length,
-      expected: scan.scope.endsWith('/X:errors') && ['label', 'select-name'].includes(violation.id) &&
-        violation.nodes.every(node => /id="(?:name|email|quantity)"/.test(node.html))
+      expected: scan.scope.includes('/X:') &&
+        ['label', 'select-name', 'image-alt', 'link-name', 'button-name'].includes(violation.id) &&
+        violation.nodes.every(node => /id="(?:name|email|quantity)"|<img |class="art-link"|type="reset"/.test(node.html))
     })),
-    ...(scan.pa11y?.issues || []).filter(issue => issue.type === 'error').map(issue => ({ scope: scan.scope, engine: 'pa11y', code: issue.code }))
+    ...(scan.pa11y?.issues || []).filter(issue => issue.type === 'error').map(issue => ({
+      scope: scan.scope, engine: 'pa11y', code: issue.code, selector: issue.selector,
+      expected: scan.scope.endsWith('/X:listing') &&
+        /(?:H37|F65|H30|H91\.Button\.Name|H91\.Input[^.]*\.Name)/.test(issue.code) &&
+        /#filters|#main|#experiences|^#event-(?:paper-workshop|common-threads|after-hours) > a:nth-child\(1\)$/.test(issue.selector)
+    }))
   ]);
   report.expectedFindings = report.automatedFindings.filter(finding => finding.expected);
   report.unexpectedFindings = report.automatedFindings.filter(finding => !finding.expected);

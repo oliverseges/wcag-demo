@@ -25,9 +25,8 @@ details; display-settings reset explicitly retains them.
 
 ## Effects
 
-One illustration is active at a time; unsupported effect combinations are not
-exposed. Effects are approximate, task-specific illustrations, not faithful
-models of lived disability.
+The originally exclusive effects now combine as documented below. Effects are
+approximate, task-specific illustrations, not faithful models of lived disability.
 
 - Blur: a 1.7 CSS-pixel blur of the venue surface only.
 - Contrast loss: a CSS contrast multiplier of 0.55 on the venue only. It is not
@@ -42,11 +41,33 @@ models of lived disability.
 - Keyboard practice: cancels pointer activation only within the venue surface.
   Keyboard-generated activation remains available. The lab remains pointer
   operable. Escape and Reset provide unaffected exits.
-- Motor precision: a virtual pointer in a bounded exercise box moves in fixed
-  steps; arrow keys and Space, plus a large activation button, are equivalent
-  alternatives. It never moves the OS pointer, never confines the real pointer,
-  and does not interfere with the workshop journey. There is no unpausable
-  animation or assertion that this represents a motor disability.
+- Reduced illumination: a static brightness multiplier of 0.55.
+- Restricted viewing window: a static horizontal alpha mask fading the outer
+  22% on each side. This is a limited-detail viewing example, not visual-field
+  diagnosis or a clinical disability model.
+- Images unavailable: replace pictures with their actual alternative text,
+  or a localized explicit missing-alternative message. No failed-network
+  request or altered source URL is manufactured.
+- Mouse precision: the visible effective aim is quantized to an 8px grid,
+  offset 18px right and 10px down. Activation is resolved by real coordinates
+  inside the venue, never a percentage of rejected clicks. A small X reset
+  misses the same 18/10 deviation that AAA/S's actual larger reset accepts;
+  compensating to a grid point also successfully activates X, so it remains
+  reachable. No OS cursor movement, pointer lock/capture or autonomous motion
+  occurs, including with reduced-motion preference. Keyboard/detail-zero
+  activation, touch, wheel/ordinary scrolling and lab controls bypass this
+  mouse-only model. Native pickers use `showPicker` where supported, otherwise
+  an explicit localized keyboard-operation message accompanies focus.
+
+The original exclusive-effect/bounded-box prototype is historical. Current
+effects are independently reversible checkboxes plus an exclusive CVD family,
+with localized combined summary and one-click reset outside the venue.
+Keyboard-only practice takes precedence over mouse aiming. Escape outside the
+modal clears all effects; inside it, Escape first closes the modal. Full reset
+also clears invented values; illustration reset retains them. The normal-CSP
+harness exercises seven-effect combinations in all ten locales, reader use,
+independent removal, CVD replacement, keyboard precedence and safe reset.
+This is bounded combination evidence, not proof of every device/AT combination.
 
 ## Narration boundary
 
@@ -63,6 +84,18 @@ all widget semantics, or stand in for real assistive technology. The intro
 provides actual NVDA/VoiceOver guidance and states their unverified status.
 
 ## Evidence and limits
+
+The newer opt-in semantic reader is separate from block narration. It uses
+self-hosted `dom-accessibility-api` 0.7.1 for names/descriptions/roles, not a
+native accessibility tree. Its navigation pad alone captures Up/Down/H/L/F
+and Shift reverse; Tab remains native. Escape stops it, and navigation/reset
+clear its transient captions/log. Only installed local speech voices are used;
+nearest element language, exact/base matching, explicit lab-language fallback
+and captions-only failure are disclosed. Names/captions retain language markup.
+Missing `aria-label` is not a defect when another valid accessible name exists.
+Real AT announcements (including placeholders/filenames) and pronunciation
+vary. Voice doubles establish routing, never real voice quality or AT support.
+The reader remains operable with illustrations; its controls are unfiltered.
 
 The reviewed browser harness is `scripts/verify-browser.mjs`; its local
 `output/browser-evidence.json` records actual outcomes and faults. Do not equate
