@@ -2,7 +2,7 @@
 
 A fictional London arts venue and multilingual accessibility comparison lab.
 Five views share the same identity, event facts and synthetic booking task:
-design-first X, cumulative WCAG 2.2 targets A/AA/AAA, and project-defined S.
+intentional common-pitfall X, cumulative WCAG 2.2 targets A/AA/AAA, and project-defined S.
 **Targets only: no page, shell, complete process or S conformance is claimed.**
 Real assistive-technology, fluent translation and criterion-level manual review
 remain pending. There are no real reservations, accounts, payments or analytics.
@@ -36,6 +36,7 @@ npm ci --prefix .agents\skills\wcag-pa11y-audit
 node .agents\skills\wcag-pa11y-audit\scripts\audit.mjs --url http://127.0.0.1:4174/S --level S --locale en --out output\skill-worker.json --authorized
 node scripts\verify-browser.mjs
 node scripts\verify-policy.mjs
+node scripts\verify-pitfalls.mjs
 node scripts\write-assessment.mjs
 npm run deploy:dry
 ```
@@ -66,6 +67,14 @@ English routes are unprefixed. Other approved coverage languages are
 top-ten ranking. Arabic is RTL, with the lab trigger physically right as
 requested. Catalog keys, placeholders and locale-specific plural branches are
 validated without English fallback. All translations remain review-pending.
+
+The [level-specific pitfall matrix](plans/pitfall-matrix.md) documents exactly
+which lower-view gaps are intentional and why a target can permit them.
+Checks distinguish those examples from unexpected errors; zero findings in
+every view is no longer the goal. The original pristine X freeze is historical.
+`verify-pitfalls.mjs` measures all ten locales and five views at desktop and two
+mobile widths without bypassing CSP. The main harness records expected X
+label failures separately and fails on unexpected target-level findings.
 
 See the [execution record](plans/implementation.md),
 [assessment and limits](plans/assessment.md),

@@ -15,7 +15,7 @@ const { default: pa11y } = await import(pathToFileURL(skillRequire.resolve('pa11
 const base = process.argv.slice(2).find(argument => !argument.startsWith('--')) || 'http://127.0.0.1:4174';
 const layoutOnly = process.argv.includes('--layout-only');
 const out = layoutOnly ? 'output/layout-evidence.json' : 'output/browser-evidence.json';
-const report = { date: new Date().toISOString(), base, routes: [], journeys: [], scans: [], responsive: [],
+const report = { date: new Date().toISOString(), base, routes: [], journeys: [], scans: [], responsive: [], pitfalls: [],
   limits: ['Real screen-reader and competent language review not performed.', 'Automated rule results are not criterion conclusions.'],
   faults: [] };
 await mkdir('output/playwright', { recursive: true });
@@ -61,6 +61,14 @@ async function field(selector, value) {
   }, value);
 }
 
+function contrast(foreground, background) {
+  const luminance = color => color.match(/[\d.]+/g).slice(0, 3).map(Number).map(value => value / 255)
+    .map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4)
+    .reduce((sum, value, index) => sum + value * [.2126, .7152, .0722][index], 0);
+  const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+  return (values[0] + .05) / (values[1] + .05);
+}
+
 try {
   await page.setViewport({ width: 1440, height: 1000 });
   if (!layoutOnly) {
@@ -87,6 +95,26 @@ try {
     for (const mode of modes) {
       const route = { locale: locale.code, mode, page: 'listing' };
       await open(routePath(route));
+      const observedPitfalls = await page.evaluate(() => {
+        const copy = getComputedStyle(document.querySelector('.hero-description'));
+        const target = document.querySelector('#filters button[type="reset"]').getBoundingClientRect();
+        return { foreground: copy.color, background: getComputedStyle(document.body).backgroundColor,
+          fontSize: parseFloat(copy.fontSize), fontWeight: copy.fontWeight,
+          target: { width: target.width, height: target.height },
+          shellColor: getComputedStyle(document.querySelector('.lab-header')).color,
+          shellFilter: getComputedStyle(document.querySelector('.lab-header')).filter };
+      });
+      const ratio = contrast(observedPitfalls.foreground, observedPitfalls.background);
+      assert.ok(observedPitfalls.fontSize < 24 && Number(observedPitfalls.fontWeight) < 700);
+      if (['X', 'A'].includes(mode)) assert.ok(ratio < 4.5);
+      else if (mode === 'AA') assert.ok(ratio >= 4.5 && ratio < 7);
+      else assert.ok(ratio >= 7);
+      assert.ok(observedPitfalls.target.width >= 24 && observedPitfalls.target.height >= 24);
+      if (['X', 'A', 'AA'].includes(mode)) assert.ok(observedPitfalls.target.height < 44);
+      else assert.ok(observedPitfalls.target.width >= 44 && observedPitfalls.target.height >= 44);
+      assert.equal(observedPitfalls.shellColor, 'rgb(37, 41, 31)');
+      assert.equal(observedPitfalls.shellFilter, 'none');
+      report.pitfalls.push({ locale: locale.code, mode, ratio, ...observedPitfalls });
       await page.select('#category', 'workshop');
       assert.equal(await page.$$eval('.event-card:not([hidden])', cards => cards.length), 1);
       await field('#search', 'no-matching-experience-xyz');
@@ -97,6 +125,10 @@ try {
       await click('.event-card h3 a');
       await click('.detail-copy .button');
       assert.equal(new URL(page.url()).pathname, routePath({ ...route, page: 'book', id: 'paper-workshop' }));
+      const labels = await page.$$eval('#booking input, #booking select', fields => fields.map(field => ({
+        id: field.id, labels: field.labels.length
+      })));
+      assert.ok(labels.every(field => field.labels === (mode === 'X' ? 0 : 1)), JSON.stringify(labels));
       await click('#booking button[type="submit"]');
       assert.equal(await page.$eval('#errors', element => element === document.activeElement), true);
       await scan(`${locale.code}/${mode}:errors`, mode === 'X' ? 'A' : mode);
@@ -245,11 +277,17 @@ try {
   report.completedAt = new Date().toISOString();
   report.consoleErrors = consoleErrors;
   report.automatedFindings = report.scans.flatMap(scan => [
-    ...scan.axe.violations.map(violation => ({ scope: scan.scope, engine: 'axe', id: violation.id, nodes: violation.nodes.length })),
+    ...scan.axe.violations.map(violation => ({
+      scope: scan.scope, engine: 'axe', id: violation.id, nodes: violation.nodes.length,
+      expected: scan.scope.endsWith('/X:errors') && ['label', 'select-name'].includes(violation.id) &&
+        violation.nodes.every(node => /id="(?:name|email|quantity)"/.test(node.html))
+    })),
     ...(scan.pa11y?.issues || []).filter(issue => issue.type === 'error').map(issue => ({ scope: scan.scope, engine: 'pa11y', code: issue.code }))
   ]);
-  if (report.automatedFindings.length) process.exitCode = 1;
+  report.expectedFindings = report.automatedFindings.filter(finding => finding.expected);
+  report.unexpectedFindings = report.automatedFindings.filter(finding => !finding.expected);
+  if (report.unexpectedFindings.length) process.exitCode = 1;
   await writeFile(out, JSON.stringify(report, null, 2));
   await browser.close();
-  console.log(`Evidence: ${out}; routes=${report.routes.length}; journeys=${report.journeys.length}; scans=${report.scans.length}; findings=${report.automatedFindings.length}; faults=${report.faults.length}`);
+  console.log(`Evidence: ${out}; routes=${report.routes.length}; journeys=${report.journeys.length}; scans=${report.scans.length}; expected=${report.expectedFindings.length}; unexpected=${report.unexpectedFindings.length}; faults=${report.faults.length}`);
 }

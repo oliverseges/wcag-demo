@@ -98,6 +98,12 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
 .intro-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem 5rem;padding:4rem 8vw;max-width:1350px;margin:auto}
 .intro-grid h2{font-size:2em}
 .intro-grid p{font-size:.9em}
+.comparison-guide{grid-column:1/-1}
+.mode-explanation{padding:1rem 5vw;border-block:1px solid var(--line);background:#fffef8;color:var(--ink);font-size:.85em}
+.mode-explanation p{max-width:85em;margin:0}
+body:is([data-mode="X"],[data-mode="A"]) #demo-surface :is(.hero-description,.event-card>.date,.event-card>p:not(.plain-summary),.detail-copy>.lead){color:#8a8e82}
+body[data-mode="AA"] #demo-surface :is(.hero-description,.event-card>.date,.event-card>p:not(.plain-summary),.detail-copy>.lead){color:#62675d}
+body:is([data-mode="X"],[data-mode="A"],[data-mode="AA"]) #filters button[type="reset"]{min-height:32px;min-width:32px;padding:.2rem .5rem}
 .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:5vw;padding:2rem 5vw 5rem;max-width:1500px;margin:auto}
 .detail-art img{width:100%}
 .detail-copy{align-self:center}

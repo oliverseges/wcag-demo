@@ -1,72 +1,82 @@
-# Assessment: target-only release
+# Assessment: explicit teaching failures, target-only release
 
-Assessment date: 2026-11-19. No WCAG or S conformance conclusion is made.
+Assessment date: 2026-11-19. No A/AA/AAA/S conformance conclusion is made.
+Current X is intentionally non-conformant after the user's teaching revision.
 The whole page includes the laboratory controls; they have no frame exemption.
-Unsimulated full-page/process assessment and optional illustrative effects are
-separate scopes. Intro and not-found surfaces target AAA independently.
+Intro/not-found remain independently AAA-targeted, without teaching defects.
+Optional illustrative effects are separate from unsimulated assessment.
 
-## Observed evidence
+## Actual revised evidence
 
-| Scope | Actual result |
+| Scope | Result |
 | --- | --- |
-| Native contract/unit checks | 10 test groups passed |
+| Native contract/unit checks | 11 groups passed, including X-only missing associations |
 | Independent route/locale loads | 360 passed; lang/dir/title/main/heading checked |
-| Complete locale x mode synthetic processes | 50 passed; errors, retained values, edit, history, refresh |
-| Supplemental interactive axe scans | 203; 0 violations, 0 technical faults; contrast incomplete results remain pending |
-| HTMLCS pa11y | 0 errors; 508 warnings plus raw notices retained, not counted as passes |
-| Responsive S combinations | 15 passed; 5 locales x 1440/390/320px, 200% app text and all S presets |
+| Complete locale x view synthetic processes | 50 passed; errors, retained values, edit, history, refresh |
+| Supplemental interactive axe scans | 203; 20 expected X label/select-name groups (30 affected field nodes), 0 unexpected errors, 0 technical faults |
+| HTMLCS listing/selected shell scans | 0 errors; 508 warnings plus notices retained |
+| Computed contrast/target cases | 50 locale/view cases matched documented boundaries |
+| Non-bypassed responsive boundary cases | 150: ten locales x five views x 1440/390/320px; listing and booking reflow, labels, reset and unaffected lab targets |
+| Responsive S combinations | 15 passed with 200% app text, spacing, quiet mode and >=56px targets including visible lab actions |
 | Narrow complete processes | 5 passed at 320px with S presets; error/edit/confirmation no overflow |
 | Enforced CSP/privacy | 6 grouped checks passed; no scanner bypass |
-| Installed v0.1.1 adapter on CSP Worker | No automated errors or technical faults, S initial English listing |
-| Keyboard-only process | English AAA booking, review/edit and confirmation exercised |
+| Native keyboard process | English AAA booking/review/edit/confirmation exercised |
 | Native zoom | 200% browser + 200% app reached/observed; complete process NOT assessed |
 
-Pinned tools: pa11y 10.0.0, axe-core 4.14.1, Puppeteer 25.18.1,
-Wrangler 4.165.0; exact Chromium and timestamps are in the raw reports.
-The scanner-only CSP bypass is disclosed, not used as application-policy proof.
-The normal application checks separately prove inline script blocking and
-interactive operation under the real CSP.
+Actual selected normal-text ratios, computed without rounding thresholds:
+X/A 2.985255755997147; AA 5.175986502866313; AAA/S 13.22675381874776.
+Reset height is 32px in X/A/AA and 48px in AAA/S defaults; measured width
+exceeds 24px/44px respectively. Optional S targets are measured separately.
+See `pitfall-matrix.md` for criterion IDs, normal/large text boundaries and
+why no target exception is invoked.
 
-HTMLCS warning families concern related-option grouping, the category select's
-value, fixed-position reflow, and contrast over absolute backgrounds. Native
-Chrome inspection showed a category value, but no real-AT criterion conclusion
-is inferred. Fixed-shell reflow was exercised; that is not full manual closure.
-Axe's `color-contrast` and `color-contrast-enhanced` incomplete results likewise
-require manual contrast/background assessment. These warnings/incomplete
-results are unresolved review items, not hidden by reporting zero errors.
+## Real installed skill regression
+
+Private v0.1.1 uses pa11y 10.0.0, axe-core 4.14.1 and Puppeteer 25.18.1.
+The actual installed CLI detected X booking `label` (two inputs) and
+`select-name` (one select), plus five corresponding HTMLCS errors. A assessed
+against AA produced seven contrast nodes; AA assessed against AAA also
+produced the intended enhanced-contrast findings. A/AA/AAA/S at their own
+target levels returned no automated errors or technical faults.
+These initial-state results do not prove complete-process conformance.
+
+The scanner-only CSP bypass is disclosed, not used as application-policy proof.
+Separate normal-browser checks prove inline script blocking and interactive
+operation under the real CSP. Chromium 157.0.8103.78 and exact timestamps are
+recorded in raw reports; Wrangler is pinned to 4.165.0.
+
+HTMLCS warning families concern related-option grouping, category-select value,
+fixed-position reflow, and contrast over absolute backgrounds. Native Chrome
+inspection showed a category value, but no real-AT conclusion is inferred.
+Axe contrast incomplete results likewise require manual assessment. These
+warnings/incomplete results remain unresolved, not hidden by zero-error claims.
 
 Private local evidence:
-`output/browser-evidence.json`, `output/policy-evidence.json`,
-`output/skill-v0.1.1-worker.json`, `output/criterion-ledgers.json`,
-and `output/playwright/`. Reports are not publicly deployed or committed.
-Representative screenshots include `x-frozen-desktop.png`,
-`en-s-1440.png`, `ar-s-390.png`, `keyboard-confirmation.png`.
-Full-page S images use 200% app text and optional settings, not default styling.
+`output/browser-evidence.json`, `output/pitfall-responsive-evidence.json`,
+`output/policy-evidence.json`, `output/revision-*-floor.json`,
+`output/revision-x-as-a.json`, `output/revision-a-as-aa.json`,
+`output/revision-aa-as-aaa.json`, `output/criterion-ledgers.json`.
+Screenshots are `output/playwright/revision-*-desktop.png` and
+`output/playwright/revision-ar-AA-mobile.png`, plus intro/dialog/S-setting
+captures. The historical freeze is not represented as the current X image.
+Raw reports are not publicly deployed or committed.
 
-## Criterion applicability and limits
+## Criterion applicability and remaining gates
 
-`node scripts\write-assessment.mjs` creates 70 explicit ledgers: ten locales
-x five modes/intro/not-found. Every target criterion is accounted for using
-the installed skill's WCAG 2.2 inventory; S additionally includes S1-S7.
-Each conclusion is **not-tested**, not a blanket pass or a guessed
-not-applicable. Its rationale identifies missing qualified normative review;
-browser evidence is supplemental. X is assessed against an A inventory for
-comparison only, not assigned an A conformance label.
+`write-assessment.mjs` generates 70 explicit ledgers: ten locales x five
+views/intro/not-found, plus S1-S7 for S. X's known 1.3.1 and 4.1.2 failures are
+recorded as **fail** against the comparison A inventory; X claims no target.
+Other conclusions remain **not-tested**, not blanket passes or guessed
+not-applicable. Each has scope, rationale and supplemental evidence.
 
-No normative criterion has been conclusively passed merely because a rule,
-route or functional flow passed. Applicable failures cannot be excepted away.
-The complete criterion ledger still requires manual applicability decisions,
-linked Understanding guidance and evidence for each target's full scope.
+Applicable failures cannot be excepted away. The criterion ledger still needs
+qualified manual applicability decisions, linked Understanding guidance and
+evidence across every target's full scope. No whole criterion is passed from
+a narrow measured example or automated rule pass.
 
-Unfulfilled: real NVDA/VoiceOver, independent language-competent review across
-all ten languages, plain-language/terms review, complete native zoom/device
-processes, and qualified criterion-by-criterion evaluation (including contrast,
-focus visibility/obscuration and all responsive states). Machine/author
-translation parity and short sentences do not establish linguistic quality
-or equivalent accessibility across scripts. These are disclosed review gates,
-not waived requirements or a certified-compliance claim.
-
-X is an honest design-first baseline, not deliberately broken. A and AA share
-its currently robust implementation. AAA's focus/spacing and S's optional
-presets demonstrate design choices, not a measured usability improvement.
-No disability-fidelity claim, success percentage or usability study is invented.
+Unfulfilled: real NVDA/VoiceOver, fluent language and plain-language review in
+all ten languages, complete native zoom/device processes, and comprehensive
+criterion-by-criterion evaluation (including contrast, focus visibility/
+obscuration and every responsive state). Draft translation parity and short
+sentences do not establish linguistic quality or equivalent accessibility.
+These are disclosed review gates, not waived requirements or certification.

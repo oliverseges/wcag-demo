@@ -112,6 +112,7 @@ function intro(route) {
     ${link(routePath({ ...route, mode: 'X', page: 'listing' }), `${t('intro.start')} <span aria-hidden="true">↗</span>`, 'button dark')}
     <div class="intro-art" aria-hidden="true"><span>X</span><span>A</span><span>AA</span><span>AAA</span><span>S</span></div>
   </section><section class="intro-grid">
+    <article class="comparison-guide"><h2 data-narrate>${t('compare.title')}</h2>${modes.map(mode => `<p data-narrate>${t(`compare.${mode}`)}</p>`).join('')}</article>
     <article><h2 data-narrate>${t('intro.targets')}</h2><p data-narrate>${t('intro.targetBody')}</p><p data-narrate>${t('intro.baseline')}</p></article>
     <article><h2 data-narrate>${t('lab.title')}</h2><p data-narrate>${t('intro.simulations')}</p><p data-narrate>${t('lab.narrationBody')}</p></article>
     <article><h2 data-narrate>${t('s.title')}</h2><p data-narrate>${t('s.description')}</p><p data-narrate>${t('review.pending')}</p></article>
@@ -137,7 +138,7 @@ function bookingPage(route, state) {
     <dt>${t('booking.quantity')}</dt><dd>${escapeHtml(new Intl.NumberFormat(getLocale(route.locale).format).format(Number(booking.quantity)))}</dd>
     </dl><p class="total">${t('booking.total', { price: formatPrice(route.locale, event.price * Number(booking.quantity)) })}</p>`;
   const field = (name, labelKey, type, extra = '') => `<div class="field">
-    <label for="${name}">${t(labelKey)}</label>
+    <label ${route.mode === 'X' ? '' : `for="${name}"`}>${t(labelKey)}</label>
     ${name === 'email' ? `<p id="email-hint" class="small">${t('booking.emailHint')}</p>` : ''}
     <input id="${name}" name="${name}" type="${type}" value="${escapeHtml(booking[name])}" required
       autocomplete="off" ${extra} ${errors[name] ? 'aria-invalid="true"' : ''}
@@ -153,7 +154,7 @@ function bookingPage(route, state) {
     <form id="booking" novalidate><fieldset ${state.interactive ? '' : 'disabled'}><legend class="sr-only">${t('booking.title')}</legend>
       ${field('name', 'booking.name', 'text', 'maxlength="100"')}
       ${field('email', 'booking.email', 'email', 'maxlength="254" inputmode="email"')}
-      <div class="field"><label for="quantity">${t('booking.quantity')}</label><select id="quantity" name="quantity" required>
+      <div class="field"><label ${route.mode === 'X' ? '' : 'for="quantity"'}>${t('booking.quantity')}</label><select id="quantity" name="quantity" required>
       ${[1, 2, 3, 4].map(count => `<option value="${count}" ${String(count) === booking.quantity ? 'selected' : ''}>${new Intl.NumberFormat(getLocale(route.locale).format).format(count)}</option>`).join('')}</select>
       ${errors.quantity ? `<p id="quantity-error" class="field-error">${t(errors.quantity)}</p>` : ''}</div>
       <button class="button dark" type="submit">${t('booking.review')} <span aria-hidden="true">→</span></button>
@@ -171,7 +172,9 @@ export function renderMain(route, state = {}) {
     route.page === 'events' ? details(route) :
     ['book', 'review', 'confirmation'].includes(route.page) ? bookingPage(route, state) :
     `<section class="recovery"><h1 id="main-title" tabindex="-1">${t('notfound.title')}</h1><p>${t('notfound.body')}</p>${link(routePath({ ...route, page: 'intro' }), t('notfound.back'), 'button dark')}</section>`;
-  return `${venueNav(route)}<main id="main">${content}</main><footer id="visit" class="venue-footer">
+  const explanation = ['intro', 'notfound'].includes(route.page) ? '' :
+    `<aside class="mode-explanation" aria-label="${t('compare.title')}"><p>${t(`compare.${route.mode}`)}</p></aside>`;
+  return `${venueNav(route)}<main id="main">${explanation}${content}</main><footer id="visit" class="venue-footer">
     <div><p class="eyebrow">${brand}</p><h2 data-narrate>${t('visit.title')}</h2><p data-narrate>${t('visit.body')}</p></div>
     <div><p>${t('footer.note')}</p><p>${t('footer.synthetic')}</p><p>${t('review.pending')}</p></div>
   </footer>`;

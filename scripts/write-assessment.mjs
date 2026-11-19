@@ -4,8 +4,9 @@ import { locales } from '../src/i18n/locales.mjs';
 import { modes, routePath } from '../src/routes.mjs';
 
 const browser = JSON.parse(await readFile('output/browser-evidence.json', 'utf8'));
-if (browser.faults.length || browser.automatedFindings.length) {
-  throw new Error('Resolve recorded browser faults/findings before writing the release assessment.');
+if (browser.faults.length || !Array.isArray(browser.unexpectedFindings) || browser.unexpectedFindings.length ||
+    browser.pitfalls?.length !== 50) {
+  throw new Error('Run the revised full pitfall matrix and resolve unexpected faults/findings first.');
 }
 const skill = JSON.parse(await readFile('.agents/skills/wcag-pa11y-audit/package.json', 'utf8'));
 const date = new Date().toISOString();
@@ -29,6 +30,10 @@ for (const { code: locale } of locales) {
       criterion.rationale = 'Not assessed conclusively against the complete normative criterion. Browser/automation evidence is supplemental; qualified criterion-level manual review remains pending.';
       criterion.evidence = ['output/browser-evidence.json', 'output/policy-evidence.json', 'plans/simulation-safety.md'];
       criterion.tools = { ...skill.dependencies, browser: browser.browser };
+      if (mode === 'X' && ['1.3.1', '4.1.2'].includes(criterion.id)) {
+        criterion.status = 'fail';
+        criterion.rationale = 'Intentional user-authorized X example: three visible booking labels are not programmatically associated with their fields. DOM label counts and axe label/select-name findings demonstrate the gap. X has no conformance target.';
+      }
     }
     const sChecks = mode === 'S' ? Array.from({ length: 7 }, (_, index) => ({
       id: `S${index + 1}`, profile: 'S v1', status: 'not-tested', scope, locale, date,
@@ -43,14 +48,17 @@ for (const { code: locale } of locales) {
       ][index],
       evidence: ['output/browser-evidence.json'], tools: { browser: browser.browser }
     })) : [];
-    scopes.push({ scope, level, conformance: 'not-determined', criteria, sChecks });
+    const teachingEvidence = browser.pitfalls.find(item => item.locale === locale && item.mode === mode);
+    scopes.push({ scope, level, conformance: mode === 'X' ? 'not-conformant' : 'not-determined',
+      teachingEvidence, criteria, sChecks });
   }
 }
 const result = {
   schemaVersion: 1, date, wcag: '2.2', skill: { repository: 'oliverseges/wcag-skill', tag: 'v0.1.1', ...skill.dependencies },
   policy: 'Targets only. No full-page, shell, complete-process or S conformance claim.',
   automation: { routes: browser.routes.length, journeys: browser.journeys.length,
-    scans: browser.scans.length, errors: browser.automatedFindings.length, faults: browser.faults.length,
+    scans: browser.scans.length, expectedExampleFindings: browser.expectedFindings.length,
+    unexpectedErrors: browser.unexpectedFindings.length, faults: browser.faults.length,
     htmlcsWarnings: browser.scans.flatMap(scan => scan.pa11y?.issues || []).filter(issue => issue.type === 'warning').length,
     axeIncompleteRules: [...new Set(browser.scans.flatMap(scan => scan.axe.incomplete.map(rule => rule.id)))] },
   scopes

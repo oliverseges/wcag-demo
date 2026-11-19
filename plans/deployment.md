@@ -28,6 +28,13 @@ The release is target-only with the assessment limitations in `assessment.md`.
 6. Commit/push the complete code and release record to `main`, without a PR;
    verify GitHub CI and remote SHA. Raw reports remain private local artifacts.
 
+For subsequent revisions, stage the immutable Worker/assets version first:
+`npx wrangler versions upload --tag TAG --message MESSAGE`. Verify the exact
+returned version-preview URL with the HTTPS/policy scripts before promoting it
+using `npx wrangler versions deploy VERSION_ID@100% --yes`. Then verify the
+normal production hostname. Keep its valid managed DNS/domain attachment;
+do not remove/recreate it just to publish a code revision.
+
 ## Recovery
 
 Use the authenticated Cloudflare account, not extracted tokens. Inspect
@@ -45,5 +52,32 @@ private source; do not make a repository public to repair download access.
 
 ## Actual release record
 
-Release operation/evidence will be recorded after preview and production
-verification; this procedure alone does not assert a deployment occurred.
+Initial isolated preview: `https://common-ground-wcag.oliver-e05.workers.dev`,
+version `ee67b8d7-729b-496c-94e3-3c3622544471` (2026-11-19T13:16:17Z).
+All 360 HTTPS page hashes matched the local build, deep/private paths had
+correct status, and a normal CSP-enforcing synthetic process passed before
+the production hostname was attached.
+
+The original production attachment was created at 13:18:01Z after both exact
+DNS/custom-domain conflict checks returned empty:
+
+- Account: `e05d227a565c8a288fb8c7c0bdd8c463`
+- Zone: `7471f2de216391b454b8e7d540f923ec`
+- Worker: `common-ground-wcag`
+- Host: `wcag.oeng.dev`
+- Domain attachment: `65f03b67f2d571619e90646ab8425626438e1423`
+- Cloudflare-managed proxied AAAA record: `f8d9479ef80e69647fe831c31261e70f`
+- Active certificate pack: `8438533a-c2ce-4909-ae4a-139f8eafc658`
+
+Initial domain version: `44cd9ada-f125-4f52-a35a-9ccf7aeddbd5`.
+Whole-page optional S targets followed as
+`7aab0151-b8a8-446f-bf1d-c50708689b13`, source commit
+`68f050b` (main). No unrelated resource was replaced.
+
+Ordinary negative DNS caching initially prevented local production checks.
+After the 30-minute interval, normal `https://wcag.oeng.dev/intro` returned
+200 at 13:48Z, independently confirmed by the coordinator. No resolver,
+security-policy bypass or managed-record mutation was used.
+
+The subsequent user-directed pitfall revision has its exact staged/promoted
+version and final normal-hostname evidence recorded below after execution.

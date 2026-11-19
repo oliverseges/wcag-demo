@@ -1,5 +1,11 @@
 # Frozen design-first reference
 
+**Historical snapshot, not the current X behavior.** The user subsequently
+requested realistic lower-level pitfalls because the views were too similar.
+Current X intentionally omits booking label associations and shares selected
+higher-level gaps; see `pitfall-matrix.md`. Commit `f9851cd` remains the original
+non-deliberately-degraded reference. The following describes that checkpoint.
+
 On 2026-11-19, before applying mode deltas or simulations, the English X listing
 and event-detail baseline was rendered by the native Node generator and viewed
 in real Chrome through Playwright CLI at 1440 by 1000 CSS pixels.
@@ -15,8 +21,8 @@ system fonts; there are no external font/image/analytics requests.
 
 No barriers were added to force differences. The design already has semantic
 headings, native links/selects, alternatives, visible focus and strong ink/paper
-contrast. These are retained in every mode. Later behavior is additive, not a
-deliberate regression of X. A frozen aesthetic reference is not an immutable
+contrast. This was the original comparison policy, superseded by the explicit
+user-directed teaching revision. A frozen aesthetic reference is not an immutable
 bug: shared defects discovered during assessment must be fixed in every mode
 and recorded honestly, rather than left behind to exaggerate the comparison.
 
