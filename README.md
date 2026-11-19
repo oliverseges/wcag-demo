@@ -1,22 +1,74 @@
 # Common Ground
 
-A fictional arts venue and accessibility comparison lab, targeting WCAG 2.2
-across X, A, AA, AAA and the project-defined S profile.
+A fictional London arts venue and multilingual accessibility comparison lab.
+Five views share the same identity, event facts and synthetic booking task:
+design-first X, cumulative WCAG 2.2 targets A/AA/AAA, and project-defined S.
+**Targets only: no page, shell, complete process or S conformance is claimed.**
+Real assistive-technology, fluent translation and criterion-level manual review
+remain pending. There are no real reservations, accounts, payments or analytics.
 
-**Status:** locale/catalog foundation only. Website implementation waits for the
-reusable accessibility skill handoff. No conformance or deployment is claimed.
+The public visitor website is intended for `https://wcag.oeng.dev`. Both this
+repository and `oliverseges/wcag-skill` remain **private**. Source and skill
+download links require GitHub sign-in **and repository access**. There is no
+credential proxy or public mirror of the private skill.
 
-Requires Node.js 22 or later. Run `npm run check` for translation contract
-validation and focused tests; there are no dependencies to install.
+## Run and verify
 
-The approved ten-language coverage set is not a verified usage ranking.
-Translations require language-competent review. Missing catalog entries fail
-explicitly rather than silently displaying English.
+Requires Node.js 22.13+ and npm. No application framework or runtime package is
+required; Wrangler is a locked development dependency.
 
-See [the implementation record](plans/implementation.md) for the actual
-foundation, contracts, hosting inspection, remaining work and release gates.
+```powershell
+npm ci
+npm run check
+npm run build
+npm run dev
+# http://127.0.0.1:4173
+npx wrangler dev --ip 127.0.0.1 --port 4174 --local
+# Production-shaped routing, CSP and real 404s at port 4174.
+```
 
-Both repositories are private. Repository source links and the eventual pinned
-skill download require an authorized GitHub login; the public website must not
-proxy private source or credentials. Skill installation instructions will be
-added only after their exact release and command have been verified.
+Install the independently authored private audit skill with an authorized
+GitHub account, then restore its pinned pa11y/axe/browser dependencies:
+
+```powershell
+gh skill install oliverseges/wcag-skill wcag-pa11y-audit --pin v0.1.1 --agent github-copilot --scope project
+npm ci --prefix .agents\skills\wcag-pa11y-audit
+node .agents\skills\wcag-pa11y-audit\scripts\audit.mjs --url http://127.0.0.1:4174/S --level S --locale en --out output\skill-worker.json --authorized
+node scripts\verify-browser.mjs
+node scripts\verify-policy.mjs
+node scripts\write-assessment.mjs
+npm run deploy:dry
+```
+
+The installed adapter and interactive scanner bypass CSP **only on disposable
+scanner pages**. `verify-policy.mjs` deliberately does not bypass CSP and checks
+the normal application, privacy and no-JavaScript behavior. Neither scanner
+success nor a generated criterion ledger establishes WCAG conformance.
+Raw reports/screenshots are private local `output\` artifacts, not deployed.
+
+The [v0.1.1 release](https://github.com/oliverseges/wcag-skill/releases/tag/v0.1.1)
+and [complete archive](https://github.com/oliverseges/wcag-skill/releases/download/v0.1.1/wcag-pa11y-audit-v0.1.1.tar.gz)
+require the same private repository access.
+The [S v1 contract](https://github.com/oliverseges/wcag-skill/blob/v0.1.1/skills/wcag-pa11y-audit/references/s-profile.md)
+is project-defined, not an official WCAG level.
+
+## Structure and behavior
+
+`src\render.mjs` generates semantic HTML and is reused by the small browser
+controller. `scripts\build.mjs` emits 360 explicit routes, localized 404s and
+local original SVG assets. `src\worker.mjs` maps canonical routes to assets;
+there is no successful blank SPA fallback. Booking values exist only in tab
+memory. Refresh/reset clears them; deep-linked review/confirmation pages show
+truthful recovery instead of fabricated bookings.
+
+English routes are unprefixed. Other approved coverage languages are
+`zh-Hans`, `es`, `ar`, `pt`, `id`, `fr`, `ja`, `ru`, `de`; this is not a measured
+top-ten ranking. Arabic is RTL, with the lab trigger physically right as
+requested. Catalog keys, placeholders and locale-specific plural branches are
+validated without English fallback. All translations remain review-pending.
+
+See the [execution record](plans/implementation.md),
+[assessment and limits](plans/assessment.md),
+[frozen X baseline](plans/baseline.md),
+[simulation safety/model provenance](plans/simulation-safety.md), and
+[release/recovery procedure](plans/deployment.md).

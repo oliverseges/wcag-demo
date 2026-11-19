@@ -1,4 +1,5 @@
 import { visitorEn } from './en.mjs';
+import { visitorTranslations } from './translations.mjs';
 
 // Draft translations require language-competent review before conformance claims.
 export const catalogs = {
@@ -64,3 +65,7 @@ export const catalogs = {
     'foundation.greeting': 'Willkommen bei {venue}.'
   }
 };
+
+for (const [code, catalog] of Object.entries(catalogs)) {
+  if (code !== 'en') Object.assign(catalog, visitorTranslations[code]);
+}

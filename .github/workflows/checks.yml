@@ -1,4 +1,4 @@
-name: Foundation checks
+name: Site checks
 
 on:
   push:
@@ -19,3 +19,4 @@ jobs:
         with:
           node-version: '22'
       - run: npm run check
+      - run: npm run build

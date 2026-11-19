@@ -2,6 +2,7 @@ import { getLocale, locales, formatDate, formatPrice } from './i18n/locales.mjs'
 import { message } from './i18n/messages.mjs';
 import { modes, routePath } from './routes.mjs';
 import { events, findEvent } from './events.mjs';
+import { emptyBooking, validateBooking } from './booking.mjs';
 
 export const escapeHtml = value => String(value).replace(/[&<>"']/g, character => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -61,7 +62,7 @@ function eventCard(route, event) {
   </article>`;
 }
 
-function listing(route) {
+function listing(route, state) {
   const t = translator(route.locale);
   return `<section class="hero" aria-labelledby="main-title">
     <div class="hero-copy"><p class="eyebrow">${t('hero.eyebrow')}</p>
@@ -74,11 +75,13 @@ function listing(route) {
   </section>
   <section id="experiences" class="experiences" aria-labelledby="experiences-title">
     <div class="section-heading"><div><p class="eyebrow">${t('nav.home')} / 2027</p><h2 id="experiences-title" data-narrate>${t('listing.title')}</h2></div><p data-narrate>${t('listing.body')}</p></div>
-    <form class="filters" id="filters"><label for="category">${t('filter.label')}</label>
+    <form class="filters" id="filters"><fieldset ${state.interactive ? '' : 'disabled'}><legend class="sr-only">${t('filter.label')}</legend><label for="category">${t('filter.label')}</label>
       <select id="category" name="category">${['all', 'exhibition', 'workshop', 'talk'].map(key =>
         `<option value="${key}">${t(`filter.${key}`)}</option>`).join('')}</select>
+      <label class="sr-only" for="search">${t('filter.search')}</label><input id="search" name="search" type="search" placeholder="${t('filter.search')}">
+      <button type="submit">${t('filter.search')}</button>
       <button type="reset" class="quiet">${t('filter.reset')}</button>
-    </form>
+    </fieldset></form>
     <p id="filter-status" class="small" role="status">${t('filter.count', { count: events.length })}</p>
     <p id="empty" hidden>${t('filter.empty')}</p>
     <div class="event-grid">${events.map(event => eventCard(route, event)).join('')}</div>
@@ -116,16 +119,70 @@ function intro(route) {
   </section>`;
 }
 
-export function renderMain(route) {
+function bookingPage(route, state) {
+  const t = translator(route.locale);
+  const booking = state.booking || emptyBooking();
+  const errors = state.errors || {};
+  const event = findEvent('paper-workshop');
+  const title = route.page === 'book' ? 'booking.title' :
+    route.page === 'review' ? 'booking.reviewTitle' : 'booking.confirmTitle';
+  const summary = `<aside class="plain-summary"><h2>${t('event.summaryLabel')}</h2><p data-narrate>${t('booking.summary')}</p></aside>`;
+  const recovery = route.page !== 'book' && (Object.keys(validateBooking(booking)).length ||
+    (route.page === 'confirmation' && !state.confirmed));
+  if (recovery) return `<section class="booking-layout recovery"><h1 id="main-title" tabindex="-1">${t(title)}</h1>
+    <p>${t('booking.recovery')}</p>${link(routePath({ ...route, page: 'book' }), t('booking.restart'), 'button dark')}</section>`;
+  const details = `<dl class="review-details">
+    <dt>${t('booking.name')}</dt><dd><bdi>${escapeHtml(booking.name)}</bdi></dd>
+    <dt>${t('booking.email')}</dt><dd><bdi>${escapeHtml(booking.email)}</bdi></dd>
+    <dt>${t('booking.quantity')}</dt><dd>${escapeHtml(new Intl.NumberFormat(getLocale(route.locale).format).format(Number(booking.quantity)))}</dd>
+    </dl><p class="total">${t('booking.total', { price: formatPrice(route.locale, event.price * Number(booking.quantity)) })}</p>`;
+  const field = (name, labelKey, type, extra = '') => `<div class="field">
+    <label for="${name}">${t(labelKey)}</label>
+    ${name === 'email' ? `<p id="email-hint" class="small">${t('booking.emailHint')}</p>` : ''}
+    <input id="${name}" name="${name}" type="${type}" value="${escapeHtml(booking[name])}" required
+      autocomplete="off" ${extra} ${errors[name] ? 'aria-invalid="true"' : ''}
+      ${name === 'email' || errors[name] ? `aria-describedby="${[name === 'email' ? 'email-hint' : '', errors[name] ? `${name}-error` : ''].filter(Boolean).join(' ')}"` : ''}>
+    ${errors[name] ? `<p class="field-error" id="${name}-error">${t(errors[name])}</p>` : ''}
+  </div>`;
+  return `<section class="booking-layout"><div class="booking-intro">
+    <p class="eyebrow">${t('event.paper.title')}</p><h1 id="main-title" tabindex="-1" data-narrate>${t(title)}</h1>
+    <p data-narrate>${t(route.page === 'confirmation' ? 'booking.confirmBody' : 'booking.body')}</p>
+    ${route.mode === 'S' ? summary : ''}<p><time datetime="${event.start}">${escapeHtml(formatDate(route.locale, event.start))}</time></p>
+    <p>${t('event.location')}</p></div><div class="booking-form">
+    ${route.page === 'book' ? `${Object.keys(errors).length ? `<div class="error-summary" role="alert" id="errors" tabindex="-1"><h2>${t('booking.errors')}</h2><ul>${Object.entries(errors).map(([fieldName, key]) => `<li><a href="#${fieldName}">${t(key)}</a></li>`).join('')}</ul></div>` : ''}
+    <form id="booking" novalidate><fieldset ${state.interactive ? '' : 'disabled'}><legend class="sr-only">${t('booking.title')}</legend>
+      ${field('name', 'booking.name', 'text', 'maxlength="100"')}
+      ${field('email', 'booking.email', 'email', 'maxlength="254" inputmode="email"')}
+      <div class="field"><label for="quantity">${t('booking.quantity')}</label><select id="quantity" name="quantity" required>
+      ${[1, 2, 3, 4].map(count => `<option value="${count}" ${String(count) === booking.quantity ? 'selected' : ''}>${new Intl.NumberFormat(getLocale(route.locale).format).format(count)}</option>`).join('')}</select>
+      ${errors.quantity ? `<p id="quantity-error" class="field-error">${t(errors.quantity)}</p>` : ''}</div>
+      <button class="button dark" type="submit">${t('booking.review')} <span aria-hidden="true">→</span></button>
+    </fieldset></form>` : route.page === 'review' ? `${details}<form id="confirm"><button class="button dark" type="submit">${t('booking.confirm')}</button></form>
+      ${link(routePath({ ...route, page: 'book' }), t('booking.edit'), 'text-link')}` :
+    `<p class="confirmation-mark" aria-hidden="true">✓</p><p data-narrate>${t('booking.reference')}</p>${details}
+      <button type="button" class="button dark" id="new-booking">${t('booking.restart')}</button>`}
+    </div></section>`;
+}
+
+export function renderMain(route, state = {}) {
   const t = translator(route.locale);
   const content = route.page === 'intro' ? intro(route) :
-    route.page === 'listing' ? listing(route) :
+    route.page === 'listing' ? listing(route, state) :
     route.page === 'events' ? details(route) :
+    ['book', 'review', 'confirmation'].includes(route.page) ? bookingPage(route, state) :
     `<section class="recovery"><h1 id="main-title" tabindex="-1">${t('notfound.title')}</h1><p>${t('notfound.body')}</p>${link(routePath({ ...route, page: 'intro' }), t('notfound.back'), 'button dark')}</section>`;
   return `${venueNav(route)}<main id="main">${content}</main><footer id="visit" class="venue-footer">
     <div><p class="eyebrow">${brand}</p><h2 data-narrate>${t('visit.title')}</h2><p data-narrate>${t('visit.body')}</p></div>
     <div><p>${t('footer.note')}</p><p>${t('footer.synthetic')}</p><p>${t('review.pending')}</p></div>
   </footer>`;
+}
+
+export function pageTitle(route) {
+  const key = route.page === 'intro' ? 'intro.title' : route.page === 'listing' ? 'nav.home' :
+    route.page === 'events' ? `event.${findEvent(route.id).key}.title` :
+    route.page === 'book' ? 'booking.title' : route.page === 'review' ? 'booking.reviewTitle' :
+    route.page === 'confirmation' ? 'booking.confirmTitle' : 'notfound.title';
+  return `${message(route.locale, key)} | ${message(route.locale, 'site.title')}`;
 }
 
 export function documentHtml(route) {
@@ -134,13 +191,13 @@ export function documentHtml(route) {
   return `<!doctype html><html lang="${locale.code}" dir="${locale.dir}"><head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light"><meta name="referrer" content="no-referrer">
-    <title>${t('site.title')}</title><link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+    <title>${escapeHtml(pageTitle(route))}</title><link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/assets/site.css"><script type="module" src="/src/app.mjs"></script>
     </head><body data-mode="${route.mode}">${labHeader(route)}
-    <div id="demo-surface">${renderMain(route)}</div>
+    <div id="demo-surface">${renderMain(route)}</div><div id="lab-controls"></div>
     <p class="sr-only" id="lab-status" role="status" aria-live="polite"></p>
     <noscript><p class="noscript">${t('help.js')}</p></noscript>
     <div class="source-links"><a href="https://github.com/oliverseges/wcag-demo" class="source-icon" aria-label="${t('lab.source')}"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.61-3.37-1.18-3.37-1.18-.46-1.16-1.12-1.47-1.12-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.99 1.03-2.69-.1-.26-.45-1.28.1-2.66 0 0 .84-.27 2.75 1.03a9.58 9.58 0 0 1 5 0c1.9-1.3 2.74-1.03 2.74-1.03.55 1.38.21 2.4.11 2.66.64.7 1.02 1.6 1.02 2.69 0 3.84-2.33 4.68-4.56 4.93.36.31.68.92.68 1.85v2.6c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg></a>
-    <div><a href="https://github.com/oliverseges/wcag-skill/releases/tag/v0.1.0">${t('lab.download')}</a><small>${t('lab.private')}</small></div></div>
+    <div><a href="https://github.com/oliverseges/wcag-skill/releases/download/v0.1.1/wcag-pa11y-audit-v0.1.1.tar.gz">${t('lab.download')}</a><small>${t('lab.private')}</small></div></div>
     </body></html>`;
 }

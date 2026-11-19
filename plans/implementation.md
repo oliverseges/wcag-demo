@@ -1,120 +1,117 @@
 # Common Ground execution record
 
-## Authority and current boundary
+## Authority and sequence
 
-The user authorized end-to-end implementation and Cloudflare deployment on
-2026-11-19, with both `oliverseges/wcag-demo` and `oliverseges/wcag-skill`
-remaining private. No pull request was requested. Work is persisted to `main`.
-Private repository visibility does not prevent publishing the visitor website,
-but private code and the skill archive must not be mirrored publicly.
+The user authorized end-to-end implementation and Cloudflare release while
+keeping `oliverseges/wcag-demo` and `oliverseges/wcag-skill` private. No PR was
+requested. Persist to this repository's `main`; publish only visitor assets.
 
-The reusable skill must be usable and installed before website modes, journeys,
-or simulations are implemented. The current stage is **T-9 foundation only**.
-There is no website, assessment, preview, or deployment yet.
+The independent T-9 foundation preceded all journeys/modes/simulations and was
+pushed as `e2d1bdaf4dac289e4f0f896a4d294eedba88c676`, then CI as
+`41bee2ebc7d910d72d9af36440437ea2805cd8f5`. Foundation CI passed:
+https://github.com/oliverseges/wcag-demo/actions/runs/44522228705 .
+After the usable-skill handoff, the private skill was installed first at the
+supplied immutable commit, then v0.1.0. The final release uses **v0.1.1**, code
+`83b9ea3d1883ca0d728284aca418d9da76162d7a`, with pa11y 10.0.0,
+axe-core 4.14.1 and Puppeteer 25.18.1.
 
-## Implemented foundation
+The installed v0.1.0 adapter exposed a real integration fault: legitimate
+`script-src 'self'` blocked inline axe instrumentation. This was reported to
+the skill author, not hidden by weakening the site policy. Their v0.1.1 patch
+was actually installed and rerun successfully against the CSP-served Worker.
+It discloses scanner-only CSP bypass; normal UI/privacy checks remain
+non-bypassed. Named skill-loader discovery did not refresh after installation;
+the actual installed SKILL/reference files and CLI were read/used directly.
 
-- Framework-free ECMAScript modules, Node.js built-in tests, no dependencies.
-- Ten explicit locales: `en`, `zh-Hans`, `es`, `ar`, `pt`, `id`, `fr`, `ja`,
-  `ru`, `de`. This is the approved coverage set, not a measured ranking.
-- Native language names are intended to be rendered with their own `lang`.
-  Arabic has RTL direction; English has no path prefix.
-- Fictional venue decision: London, `Europe/London`, `GBP`. Locale changes
-  formatting, not venue geography, time zone or currency. Dates use the
-  Gregorian calendar, including Arabic. This decision is reversible.
-- Flat message IDs, complete sentences, explicit named placeholders, optional
-  locale-complete cardinal plural branches, no silent English fallback.
-- Every visitor string introduced later must join all ten catalogs before the
-  completeness check passes. The four foundation keys are not the full site.
-- Translation review is pending in every locale. Structural parity cannot
-  establish linguistic correctness, plain language, or accessible rendering.
-- Message output is plain text: use text nodes or escape it in an HTML renderer.
-  Proper names in another language need language-of-parts markup at render time.
+## Implemented architecture
 
-Actual commands: `npm run check:translations`, `npm test`, `npm run check`.
-Node.js 22.23.5 and npm 11.4.2 are available. No package install is required.
-The same `npm run check` command runs on GitHub Actions for every push and manual
-dispatch. Official checkout/setup-node actions are pinned to resolved v4 commit
-IDs; the job has read-only repository permissions and no deployment authority.
+- Framework-free semantic HTML, ECMAScript modules, original local SVG art and
+  system fonts. No runtime third-party JavaScript, tracking or remote assets.
+- Fixed fictional London venue, Europe/London time zone, GBP and Gregorian
+  dates across locale formats. No real venue/access service is represented.
+- Strict ten-locale catalogs with whole messages, named placeholders and
+  complete cardinal plural categories. All visitor/AT/error/status strings
+  are catalogued; no silent English fallback. Language review is pending.
+- Ten locales x (intro + five modes x seven task routes) = 360 generated HTML
+  routes, plus ten localized 404s. Root/explicit-English/slash paths canonicalize.
+  Unknown paths return real 404; non-GET/HEAD methods return 405.
+- Shared listing/detail/filter tasks and one bookable workshop. Invented
+  booking values, errors, quantity, review/edit and synthetic confirmation live
+  only in module memory. No URL/storage submission or real reservation.
+- History navigation and stable event IDs preserve compatible mode/locale
+  task state. Refresh shows honest recovery if ephemeral values are absent.
+- Persistent lab header, right trigger/dialog and source/download links are
+  outside the affected demo surface. Native dialog provides Escape/focus return.
+  See the bounded architecture/motor decision in `simulation-safety.md`.
+- One optional illustration at a time: blur, contrast, documented Machado
+  color matrices, demo-only keyboard practice or bounded virtual pointer.
+  None claims disability fidelity or changes the real OS pointer.
+- Opt-in local-voice narration follows visible DOM blocks without focus theft.
+  Start/pause/stop, unsupported/error messages, navigation/reset cancellation,
+  and real screen-reader guidance are included.
+- S offers 100-200% application text, spacing, quiet decoration, 56px targets,
+  localized short summaries and reversible settings. No timeout or lost values.
 
-Foundation verification on 2026-11-19: `npm run check` passed catalog parity for
-all ten locales and all four test groups (missing/extra/malformed messages,
-placeholder parity, plural branches and invariant venue formatting included).
-`git diff --check` passed. These checks cover contracts only, not rendered
-journeys, translation quality, assistive technology or WCAG conformance.
+The editorial X design was frozen before target deltas in commit `f9851cd`.
+X/A/AA intentionally share the robust baseline rather than introducing barriers.
+AAA adds stronger focus/line spacing; S adds optional settings and summaries.
+Shared bugs found later (form legends/search submit, narrow-grid shrink, heading
+wrapping and shell focus overlap) were fixed across modes. The original freeze
+remains available as evidence; current X is not claimed byte-identical to it.
+No measured usability advantage or conformance follows from those small deltas.
 
-## Remaining sequence after the usable skill handoff
+## Actual commands and readiness evidence
 
-1. Install the pinned private skill by its tested handoff instructions, read it,
-   record version and S v1 contract, and establish the full assessment inventory.
-2. Bound the shared DOM versus isolated demo document safety spike to two hours.
-   Record keyboard, focus, zoom, reset and real-AT availability honestly.
-3. Build the editorial Common Ground identity and freeze the honest X baseline
-   before accessibility deltas. Do not manufacture failures to distinguish modes.
-4. Implement intro plus five mode routes, listing/detail/workshop booking,
-   validation, review/edit and synthetic confirmation with in-memory values.
-   Preserve compatible task state by stable IDs across mode and locale switches;
-   never put personal data in URLs or storage. Reset clears it.
-5. Add the independently targeted lab shell, right-side simulation sheet,
-   source and private skill download links. Simulation effects never affect
-   shell controls. Build safe reversible illustrative color/blur/contrast,
-   demo-only keyboard practice and confined virtual pointer, with bounded motor
-   feasibility investigation and an explicit blocker if safety is unproven.
-6. Add opt-in block-level narration with Start/Pause/Stop and explicit localized
-   unsupported/voice/error states. Do not call it a real screen reader.
-7. Complete all visitor strings, Arabic/layout/glyph checks, localized summaries
-   and S settings. Exercise every locale/mode/journey state.
-8. Use the skill's pinned pa11y and supplemental direct axe adapter. Record every
-   WCAG criterion's applicability/status, full-page/process limits and manual
-   checks. Missing real NVDA/VoiceOver or language review remains a disclosed
-   gate; never infer conformance from automated success.
-9. Verify actual preview, then production HTTPS routes, status codes, assets,
-   refresh, navigation, responsive/zoom/error/reset states and saved screenshots.
-   Only deploy under the agreed readiness policy; do not claim readiness early.
+`npm run check` passes ten focused native test groups, including catalog/plural
+contracts, 360-route round trips, validation preservation, Worker redirects,
+localized 404s and rejection of booking submissions. `npm run build` emits
+360 pages. `npm run deploy:dry` succeeds with Wrangler 4.165.0.
+GitHub Actions uses pinned official actions, Node 22, read-only permissions and
+runs the contracts/tests/build; it has no deployment credential.
 
-## Route contract (not yet implemented)
+The final Worker-shaped browser matrix passes 360 independent route loads,
+50 locale x mode complete synthetic journeys and 203 supplemental axe scans
+with zero violations/technical faults. HTMLCS pa11y has zero errors and 508
+warnings; those and axe contrast incomplete results remain manual-review items,
+not inferred passes. Fifteen responsive S combinations
+exercise en/ar/de/ja/zh-Hans at 1440/390/320 CSS pixels with 200% app scale,
+spacing, quiet mode and measured >=56px targets. Five 320px complete
+error/review/edit/confirmation journeys pass without horizontal overflow.
 
-`/` and `/intro` are English intro. Modes are `/X`, `/A`, `/AA`, `/AAA`, `/S`.
-Other locales prefix these paths, for example `/ar/intro` and `/zh-Hans/AA`.
-Stable event IDs identify nested listing/detail/booking/confirmation states.
-Locale and mode are independent. Direct URLs determine locale. Explicit English
-prefixes redirect to canonical unprefixed URLs. Unknown routes must return a
-real 404, with a localized recovery surface where the locale is recognized.
-Refresh cannot restore entered personal data; it must show a truthful recovery
-state rather than fabricate a completed booking.
+Separate non-bypassed CSP/privacy checks pass six groups: self-script boot,
+valid-value settings reset, complete synthetic process without network
+submission/storage, full reset/refresh recovery, blocked inline script,
+Arabic text spacing/reduced-motion emulation, and disabled no-JS form controls
+(related assertions are grouped). Actual keyboard-only English AAA booking
+through edit/confirmation was exercised and captured.
 
-## Hosting inspection (read-only, 2026-11-19)
+Native Chrome 200% zoom plus 200% app text was actually reached/observed.
+The complete process at that native combination was NOT assessed. The
+original browser zoom/tab state was restored afterward. CSS viewport tests
+are not substituted for native zoom, real devices, NVDA/VoiceOver or fluent
+language review. See `assessment.md` for pending criterion-level gates.
 
-GitHub CLI confirmed both repositories private. Cloudflare MCP is available in
-this session and read-only recheck confirmed active `oeng.dev`, no DNS record or
-Worker custom domain for `wcag.oeng.dev`, and no `wcag`-named Worker. Recheck
-immediately before any write; never replace an unrelated resource.
+## Hosting and documentation sources
 
-No globally available `wrangler` executable was found. This is not an
-authentication failure. The authenticated Cloudflare MCP can inspect/deploy
-through documented APIs; prefer Wrangler only if an approved authenticated CLI
-path is actually available. Never extract session credentials for another tool.
+Authenticated Wrangler is available for account
+`e05d227a565c8a288fb8c7c0bdd8c463`, zone
+`7471f2de216391b454b8e7d540f923ec` (`oeng.dev`). Credentials were not extracted.
+Only `common-ground-wcag` / `wcag.oeng.dev` may be created; recheck conflicts
+before writes. Exact release/version/recovery evidence belongs in
+`deployment.md`, populated only after actual operations.
 
-Current official documentation inspected:
+Context7 supplied current Node documentation. Official Cloudflare references:
 
 - https://developers.cloudflare.com/workers/static-assets/routing/advanced/html-handling/
-- https://developers.cloudflare.com/workers/static-assets/direct-upload/
 - https://developers.cloudflare.com/workers/static-assets/routing/static-site-generation/
+- https://developers.cloudflare.com/workers/static-assets/direct-upload/
 - https://developers.cloudflare.com/workers/configuration/routing/custom-domains/
 
-Prefer explicit generated HTML and Workers static assets with a real 404;
-do not use `single-page-application` fallback, which hides unknown routes behind
-200 responses. Exact build and deployment commands, artifact hashes, resource
-names, preview/version evidence and recovery steps must be recorded when they
-exist, not invented during foundation work.
+## Honest remaining gates
 
-Context7 tools are available. No framework/library has been selected or used at
-this stage; official Cloudflare documentation and its API schema were inspected.
-
-## Current gates
-
-- Await coordinator's usable skill tag, canonical private archive and verified
-  install command; no modes/journeys/simulations before that handoff.
-- No real assistive-technology, native-language review or conformance claim has
-  been completed.
-- No resources were created or modified on Cloudflare.
+No whole-page, shell, complete-process, intro or S conformance claim is made.
+All normative criterion conclusions and S manual conclusions remain
+not-tested, with supplemental evidence and reasons in generated ledgers.
+Real NVDA/VoiceOver, fluent language/plain-language review, full native-zoom
+processes and real-device checks remain unfulfilled. The public UI explicitly
+labels targets and manual-review status rather than claiming certification.
