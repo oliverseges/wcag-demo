@@ -169,6 +169,10 @@ dialog button{min-height:48px}
 body[data-mode="AAA"] #demo-surface :focus-visible,body[data-mode="S"] #demo-surface :focus-visible{outline-width:4px;outline-offset:5px}
 body[data-mode="AAA"] .event-card p,body[data-mode="S"] .event-card p{line-height:1.75}
 .source-links div a{display:flex;align-items:center;min-height:44px}
+body[data-targets="true"] :is(a,button,input,select){min-height:56px;min-width:56px}
+body[data-targets="true"] a:not(.art-link){display:inline-flex;align-items:center}
+body[data-targets="true"] .mode-switch{flex-wrap:wrap;justify-content:center;max-width:100%}
+body[data-targets="true"] .mode-link{justify-content:center}
 @media(min-width:651px){#demo-surface{padding-inline-end:48px}}
 @media(max-width:900px){.booking-layout{gap:5vw}}
 @media(min-width:1600px){.hero-copy{padding-inline:5rem}.hero h1{font-size:6.3rem}}

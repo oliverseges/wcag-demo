@@ -4,6 +4,9 @@
   "account_id": "e05d227a565c8a288fb8c7c0bdd8c463",
   "compatibility_date": "2026-11-19",
   "workers_dev": true,
+  "routes": [
+    { "pattern": "wcag.oeng.dev", "custom_domain": true }
+  ],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

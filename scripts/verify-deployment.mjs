@@ -46,6 +46,10 @@ try {
   assert.equal((await fetch(`${base}/S/book/paper-workshop`, { method: 'POST' })).status, 405);
   report.checks.push('Booking endpoint rejects POST instead of accepting personal data.');
   report.result = 'passed';
+} catch (error) {
+  report.result = 'technical-error';
+  report.error = { message: error.message, cause: error.cause?.code || error.cause?.message };
+  throw error;
 } finally {
   report.pages.sort((a, b) => a.path.localeCompare(b.path));
   await mkdir('output', { recursive: true });

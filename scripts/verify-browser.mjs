@@ -194,7 +194,7 @@ try {
         return rect.width && (rect.right > innerWidth + 1 || rect.left < -1);
       }).map(element => ({ tag: element.tagName, class: element.className, width: element.getBoundingClientRect().width })).slice(0, 20)));
       assert.equal(overflow, false, `Responsive overflow: ${code}/${width}`);
-      const targets = await page.$$eval('#demo-surface :is(button,input,select,.button,.text-link,.venue-nav a,.event-card h3 a)',
+      const targets = await page.$$eval('a,button,input,select',
         elements => elements.filter(element => element.getClientRects().length).map(element => ({
           tag: element.tagName, width: element.getBoundingClientRect().width, height: element.getBoundingClientRect().height
         })));

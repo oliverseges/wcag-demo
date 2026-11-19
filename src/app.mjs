@@ -31,6 +31,7 @@ function stopSpeech(announceStop = false) {
 function applySettings() {
   const demo = document.querySelector('#demo-surface');
   const enabled = route.mode === 'S';
+  document.body.dataset.targets = String(enabled && state.settings.targets);
   demo.style.setProperty('--scale', enabled ? Number(state.settings.scale) / 100 : 1);
   demo.style.setProperty('--space', enabled && state.settings.spacing ? 1 : 0);
   demo.dataset.clutter = String(enabled && state.settings.clutter);

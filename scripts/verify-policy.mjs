@@ -6,6 +6,9 @@ import { mkdir, writeFile } from 'node:fs/promises';
 const require = createRequire(new URL('../.agents/skills/wcag-pa11y-audit/package.json', import.meta.url));
 const { default: puppeteer } = await import(pathToFileURL(require.resolve('puppeteer')).href);
 const base = process.argv[2] || 'http://127.0.0.1:4174';
+const label = process.argv[3] || 'local';
+if (!['local', 'preview', 'production'].includes(label)) throw new Error('Use local, preview or production evidence label.');
+const out = label === 'local' ? 'output/policy-evidence.json' : `output/policy-${label}-evidence.json`;
 const browser = await puppeteer.launch({ headless: true });
 const report = { date: new Date().toISOString(), base, browser: await browser.version(), cspBypass: false, checks: [] };
 try {
@@ -71,9 +74,13 @@ try {
   assert.ok(await noJs.$('#booking fieldset[disabled]'));
   report.checks.push('No-JavaScript booking controls disabled: no native GET form leakage.');
   report.result = 'passed';
+} catch (error) {
+  report.result = 'technical-error';
+  report.error = error.message;
+  throw error;
 } finally {
   await browser.close();
   await mkdir('output', { recursive: true });
-  await writeFile('output/policy-evidence.json', JSON.stringify(report, null, 2));
+  await writeFile(out, JSON.stringify(report, null, 2));
 }
 console.log(`${report.checks.length} enforced-policy/privacy checks passed.`);

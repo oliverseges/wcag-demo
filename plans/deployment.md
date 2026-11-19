@@ -23,7 +23,7 @@ The release is target-only with the assessment limitations in `assessment.md`.
    and deploy. Cloudflare owns the resulting managed DNS/certificate.
 5. Verify production with
    `node scripts\verify-deployment.mjs https://wcag.oeng.dev production`,
-   `node scripts\verify-policy.mjs https://wcag.oeng.dev`, and the installed
+   `node scripts\verify-policy.mjs https://wcag.oeng.dev production`, and the installed
    audit adapter. Record returned Worker version and actual HTTPS evidence.
 6. Commit/push the complete code and release record to `main`, without a PR;
    verify GitHub CI and remote SHA. Raw reports remain private local artifacts.
