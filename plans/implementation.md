@@ -5,6 +5,8 @@
 The user authorized end-to-end implementation and Cloudflare release while
 keeping `oliverseges/wcag-demo` and `oliverseges/wcag-skill` private. No PR was
 requested. Persist to this repository's `main`; publish only visitor assets.
+That was the initial implementation-time visibility. On 2026-12-02, the user
+made the demo repository public; the skill repository remains private.
 
 The independent T-9 foundation preceded all journeys/modes/simulations and was
 pushed as `e2d1bdaf4dac289e4f0f896a4d294eedba88c676`, then CI as

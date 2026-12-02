@@ -1,12 +1,14 @@
 # Deployment and recovery
 
-Only the visitor website is public. Repositories, skill archive and raw reports
-remain private. No Cloudflare/GitHub credentials are shipped or committed.
+The visitor website and `oliverseges/wcag-demo` source repository are public.
+`oliverseges/wcag-skill`, its release archive and raw reports remain private.
+No Cloudflare/GitHub credentials are shipped or committed.
 The release is target-only with the assessment limitations in `assessment.md`.
 
 ## Reproducible procedure
 
-1. Use authorized GitHub/Cloudflare sessions; confirm both repos remain private.
+1. Use authorized GitHub/Cloudflare sessions; confirm the demo repository is
+   public and the skill repository private without changing either visibility.
    Read the current Worker/custom-domain/DNS state. Never overwrite an unrelated
    `common-ground-wcag` or `wcag.oeng.dev` resource.
 2. `npm ci`; `npm run check`; install private skill v0.1.1 and its locked
@@ -48,7 +50,8 @@ Workers, routes or DNS records.
 For first-release withdrawal, disable/remove only this Worker's custom-domain
 attachment through the Cloudflare dashboard, after verifying the exact
 hostname/service. No prior unrelated record was replaced. Preserve history and
-private source; do not make a repository public to repair download access.
+the skill's private source; do not change repository visibility to repair
+download access.
 
 ## Actual release record
 
@@ -189,7 +192,10 @@ pronunciation, competent language/plain-language review, complete native
 zoom/device journeys and criterion-level manual conclusions remain
 unfulfilled as recorded in `assessment.md` and the private ledgers.
 
-Both repositories were rechecked private after promotion; no PR was opened.
+At the time of this promotion both repositories were rechecked private; no PR
+was opened. On 2026-12-02 the demo repository was made public; the skill
+repository remains private. This copy update does not change repository
+visibility or deploy the website.
 Known functional pre-v2 rollback version:
 `a895a70e-c679-4f4f-bdaf-52e30d1a76ca` (`teaching-v1`).
 Use the version-deployment procedure above to restore it at 100%, then

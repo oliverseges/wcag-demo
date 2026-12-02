@@ -7,10 +7,12 @@ intentional common-pitfall X, cumulative WCAG 2.2 targets A/AA/AAA, and project-
 Real assistive-technology, fluent translation and criterion-level manual review
 remain pending. There are no real reservations, accounts, payments or analytics.
 
-The public visitor website is intended for `https://wcag.oeng.dev`. Both this
-repository and `oliverseges/wcag-skill` remain **private**. Source and skill
-download links require GitHub sign-in **and repository access**. There is no
-credential proxy or public mirror of the private skill.
+The public visitor website is at `https://wcag.oeng.dev`, and this demo source
+repository is public. The separately maintained `oliverseges/wcag-skill`
+repository and its release archive remain **private**. The source link is
+public; downloading the skill requires GitHub sign-in **and access to that
+private repository**. There is no credential proxy or public mirror of the
+private skill.
 
 ## Run and verify
 
